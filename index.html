@@ -122,6 +122,9 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 .chatlog{list-style:none;margin:0 0 10px;padding:8px;max-height:220px;overflow:auto;background:#f5f9fb;border-radius:12px;text-align:left;font-size:14px}
 .chatlog li{padding:3px 2px}.chatlog b{margin-right:6px}.chatlog .me b{color:#1c7fb0}
 #musBtn.on{background:#fff4c9}
+.mailcard{background:#fffdf4;border:2px dashed #e8cf86;border-radius:14px;padding:12px 14px;text-align:left;animation:ctIn .35s ease}
+.mailcard .mfrom{font-weight:800;color:#8a5a00;margin-bottom:6px}.mailcard .mfrom span{font-weight:600;color:var(--mute);font-size:13px;margin-left:6px}
+.mailcard p{margin:0;font-size:17px;line-height:1.5;word-break:keep-all}
 
 @media (orientation:landscape) and (max-height:500px){
 #dock{bottom:max(6px,env(safe-area-inset-bottom));padding:3px;gap:0;border-radius:16px}
@@ -510,7 +513,13 @@ async function openChat(){if(!me){afterLogin=null;open('login');return}
  if(Date.now()-lastChatSent<4000){note('잠깐만요!','말은 4초에 한 번씩 할 수 있어요.');return}
  lastChatSent=Date.now();chatSeen=Math.max(chatSeen,lastChatSent);await put('msgs',{id:uid('c'),from:me,to:'*',text:txt,ts:Date.now(),read:true});beep('ok')}
 function chatTick(){const nw=pubChats().filter(m=>m.ts>chatSeen&&m.from!==me);if(!nw.length)return;chatSeen=Math.max(...nw.map(m=>m.ts));const box=$('#chatToast');if(!box)return;nw.slice(-2).forEach(m=>{const d=document.createElement('div');d.innerHTML=`<b>${h(disp(m.from))}</b>${h(m.text)}`;box.appendChild(d);setTimeout(()=>d.remove(),5000)});while(box.children.length>3)box.firstChild.remove()}
-setInterval(chatTick,1000);
+const mailShown=new Set();let mailBusy=false;
+async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
+ const L=D.msgs.filter(x=>x.to===me&&!x.read&&!x.hidden&&!mailShown.has(x.id)).sort((a,b)=>a.ts-b.ts);const m=L[0];if(!m)return;
+ mailBusy=true;mailShown.add(m.id);beep('ok');const more=L.length-1;
+ const v=await pop('쪽지가 왔어요!',`<div class="mailcard"><div class="mfrom">${h(disp(m.from))}<span>보냄</span></div><p>${h(m.text)}</p></div>${more>0?`<p class="mute" style="margin:8px 0 0;font-size:13px">읽지 않은 쪽지가 ${more}개 더 있어요</p>`:''}`,[{t:'확인',c:'ghost',v:1},{t:'답장하기',v:2}]);
+ const cur=D.msgs.find(x=>x.id===m.id)||m;try{await put('msgs',Object.assign({},cur,{read:true}))}catch(e){}mailBusy=false;if(v===2)sendMsg(m.from)}
+setInterval(()=>{chatTick();mailTick()},1000);
 /* 캐롤 피아노 (1929년 이전 공개 저작물 멜로디) */
 const SONGS=[
  ['E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'E5',1,'D5',1,'D5',1,'E5',1,'D5',2,'G5',2,'E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'G5',1,'G5',1,'F5',1,'D5',1,'C5',4],
