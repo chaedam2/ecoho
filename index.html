@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light;--ink:#1f2f3a;--mute:#62798a;--line:#dbe7ee;--card:#ffffff;--soft:#f2f7fa;--red:#e5484d;--green:#2f9a63;--gold:#eab23a;--wood:#8a5a34;--sea:#4fb8d8;--ok:#2f9a63}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{background:#4fb8d8;color:var(--ink);font:16px/1.55 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0}
 button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
@@ -44,7 +44,7 @@ textarea{min-height:100px;resize:vertical}
 #stars{position:absolute;inset:0 0 50% 0;pointer-events:none;opacity:0;transition:opacity 2s;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 25% 8%,#fff,transparent),radial-gradient(2px 2px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 55% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 25%,#fff,transparent),radial-gradient(1px 1px at 85% 6%,#fff,transparent),radial-gradient(2px 2px at 92% 32%,#fff,transparent),radial-gradient(1px 1px at 5% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 45%,#fff,transparent),radial-gradient(1px 1px at 63% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 48%,#fff,transparent)}
 body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.hn.lit{background:#ffd86b;color:#4a3000}
 #world{transition:background 2s}
-.lab{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;will-change:transform}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;will-change:transform}
 .lab.sign{margin:-17px 0 0;translate:-50% 0;background:linear-gradient(#b07a48,#94612f);color:#fff8ea;font-size:15px;padding:6px 14px;border-radius:12px;box-shadow:0 3px 0 #6e4325,0 6px 14px rgba(40,60,70,.25);border:2px solid #c99a63}
 .lab.hn{translate:-50% 0;font-size:12px;color:#3d5564;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:99px}
 .lab.hn.lit{background:#ffe48a;color:#5a3c00}
@@ -113,6 +113,17 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 #joy{position:fixed;z-index:5;left:max(18px,env(safe-area-inset-left));bottom:calc(104px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);box-shadow:0 6px 18px rgba(20,60,80,.2);touch-action:none;display:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #c9d8e0,0 6px 14px rgba(20,60,80,.25)}
 @media (pointer:coarse){#joy{display:block}}
+@media (orientation:landscape) and (max-height:500px){
+#dock{bottom:max(6px,env(safe-area-inset-bottom));padding:3px;gap:0;border-radius:16px}
+#dock button{min-width:46px;padding:3px 6px;font-size:10px;gap:0;border-radius:12px}#dock button svg{width:20px;height:20px}
+#dock .dot::after{top:0;right:6px;width:7px;height:7px}
+#hudL,#hudR{top:max(6px,env(safe-area-inset-top))}#hudL{left:max(8px,env(safe-area-inset-left))}#hudR{right:max(8px,env(safe-area-inset-right))}
+.hud{zoom:.8}
+#zoomBox{zoom:.95;top:calc(max(6px,env(safe-area-inset-top)) + 50px)}
+#knob{width:44px;height:44px;margin:-22px 0 0 -22px}#joy{width:96px;height:96px;bottom:max(10px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left))}
+#place{bottom:calc(52px + env(safe-area-inset-bottom))}
+}
+
 body.sheetopen #joy{display:none}
 @media (max-width:640px){#dock{padding:4px;gap:0;border-radius:20px}#dock button{min-width:52px;padding:4px 6px;font-size:11px}#dock button svg{width:24px;height:24px}#place{bottom:calc(84px + env(safe-area-inset-bottom))}}
 #zoomBox{right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 56px);flex-direction:column}
@@ -326,6 +337,7 @@ legend{font-weight:800;font-size:16px;padding:0 6px}
 <div id="pop" class="hide" role="dialog" aria-modal="true" aria-labelledby="popT"><div><h3 id="popT"></h3><div id="popB"></div><div id="popA"></div></div></div>
 <div id="intro" class="hide" role="dialog" aria-modal="true" aria-label="항해일지"><div class="box" id="introBox"></div></div>
 
+<script>window.VW=()=>document.documentElement.clientWidth||window.innerWidth;window.VH=()=>document.documentElement.clientHeight||window.innerHeight;['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<320&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false})}</script>
 <script>
 /* ===== Supabase 연결 정보 (공개해도 되는 값) ===== */
 window.ECO_CONFIG={
@@ -1218,15 +1230,15 @@ function init3D(){
  const bubs={};['quest','quiz','cabin','nursery'].forEach(id=>{const s=SPOTS.find(z=>z.id===id),[a,b]=W(s.x,s.y);bubs[id]={el:lab('bub',''),p:new T.Vector3(a,{quest:7,quiz:16.8,cabin:8.8,nursery:5.8}[id],b)};labs.push(bubs[id])});
 
  const v=new T.Vector3();
- function proj(p){v.copy(p).applyMatrix4(cam.matrixWorldInverse);if(v.z>-1)return null;v.y-=K.value*v.z*v.z;v.applyMatrix4(cam.projectionMatrix);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]}
+ function proj(p){v.copy(p).applyMatrix4(cam.matrixWorldInverse);if(v.z>-1)return null;v.y-=K.value*v.z*v.z;v.applyMatrix4(cam.projectionMatrix);return [(v.x+1)/2*VW(),(1-v.y)/2*VH()]}
  const ray=new T.Raycaster(),pl0=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
  function planeHit(nx,ny){ray.setFromCamera({x:nx,y:ny},cam);return ray.ray.intersectPlane(pl0,hit.clone())}
  function ndcC(p){const q=p.clone().applyMatrix4(cam.matrixWorldInverse);q.y-=K.value*q.z*q.z;q.applyMatrix4(cam.projectionMatrix);return q}
- function pick(cx,cy){const nx=cx/innerWidth*2-1,ny=-(cy/innerHeight*2-1);let g=planeHit(nx,ny);if(!g)return null;for(let i=0;i<16;i++){const c=ndcC(g),l=g.clone().project(cam),ex=nx-c.x,ey=ny-c.y;if(Math.abs(ex)+Math.abs(ey)<.0005)break;const n2=planeHit(l.x+ex*.9,l.y+ey*.9);if(!n2)break;g=n2}return {x:g.x/S*10+635,y:g.z/S*10+430}}
+ function pick(cx,cy){const nx=cx/VW()*2-1,ny=-(cy/VH()*2-1);let g=planeHit(nx,ny);if(!g)return null;for(let i=0;i<16;i++){const c=ndcC(g),l=g.clone().project(cam),ex=nx-c.x,ey=ny-c.y;if(Math.abs(ex)+Math.abs(ey)<.0005)break;const n2=planeHit(l.x+ex*.9,l.y+ey*.9);if(!n2)break;g=n2}return {x:g.x/S*10+635,y:g.z/S*10+430}}
 
  /* camera & sizing */
  let zoom=1.45,camT=new T.Vector3(0,0,8);
- function size(){const w=innerWidth,hh=innerHeight;R.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix()}
+ function size(){const w=VW(),hh=VH();R.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix()}
  size();addEventListener('resize',size);
  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(5.6,Math.max(.65,zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
  let down=null;const pts={};let pd=0;cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];pts[e.pointerId]=[e.clientX,e.clientY]});cv.addEventListener('pointermove',e=>{if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];const P=Object.values(pts);if(P.length===2){const d=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]);if(pd)zoom=Math.min(5.6,Math.max(.65,zoom*pd/d));pd=d;down=null}});const pu=e=>{delete pts[e.pointerId];pd=0};cv.addEventListener('pointercancel',pu);cv.addEventListener('pointerleave',pu);
@@ -1256,9 +1268,9 @@ function init3D(){
   fps.forEach(f=>{if(f.life>0){f.life-=dt;f.m.material.opacity=Math.min(.45,f.life/7*.45)}});
   ripT.offset.set(t*.004,t*.006);spM.opacity=.3+.25*Math.sin(t*3.1);
   Object.values(vill).forEach(o=>{if(o.wait>0){o.wait-=dt;animChar(o.c,false,t+o.x,null,0);return}const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<2){o.wait=2+rnd()*4;const a=rnd()*Math.PI*2,r=70+rnd()*110;const nx=640+Math.cos(a)*r*1.2,ny=480+Math.sin(a)*r*.75;if(islandOf(nx,ny)===0){o.tx=nx;o.ty=ny}return}const s=Math.min(d,24*dt);o.x+=dx/d*s;o.y+=dy/d*s;const [wx,wz]=W(o.x,o.y);o.c.g.position.set(wx,0,wz);animChar(o.c,true,t,Math.atan2(dx,dy),s/10*S)});
-  const asp=innerWidth/innerHeight,z=zoom*(asp<1?1.55:asp<1.3?1.2:1);
+  const asp=VW()/VH(),land=VH()<500&&asp>1.3,z=zoom*(asp<1?1.55:asp<1.3?1.2:land?.85:1);
   const far=Math.min(1,Math.max(0,(zoom-1.6)/3.4));K.value=.0016/Math.max(1,z*z*.8);scene.fog.near=60*z;scene.fog.far=130*z+40;
-  camT.lerp(new T.Vector3(Math.max(-62*S,Math.min(50*S,ax))*(1-far)+(-4*S)*far,0,Math.max(-28*S,Math.min(26*S,az))*(1-far)+2*far),.08);cam.position.set(camT.x,36*z,camT.z+40*z);cam.lookAt(camT.x,1.5,camT.z+(innerHeight<700?7:5)*z);cam.updateMatrixWorld();
+  camT.lerp(new T.Vector3(Math.max(-62*S,Math.min(50*S,ax))*(1-far)+(-4*S)*far,0,Math.max(-28*S,Math.min(26*S,az))*(1-far)+2*far),.08);cam.position.set(camT.x,(land?27:36)*z,camT.z+(land?44:40)*z);cam.lookAt(camT.x,1.5,camT.z+(land?3:VH()<700?7:5)*z);cam.updateMatrixWorld();
   beam.rotation.y=t*.7;if(t-skyAt>2){skyAt=t;applySky()}
   LM.forEach((m,i)=>{const k=.55+.45*Math.sin(t*3+i*2.1);m.color.setRGB(...[[1,.89,.54],[1,.61,.61],[.62,.9,1]][i].map(c=>c*k+.2*(1-k)))});
   starHalo.material.opacity=.6+.3*Math.sin(t*2);starM.rotation.y=Math.sin(t)*.4;
@@ -1269,7 +1281,7 @@ function init3D(){
  labs.forEach(l=>{const s=proj(l.p);if(!s||!l.el.textContent){l.el.style.display='none';return}let op=1;if(l.id){const sp=SPOTS.find(q=>q.id===l.id),d=Math.hypot(sp.x-av.x,sp.y-av.y);op=Math.max(0,Math.min(1,(260-d)/80))}else if(l.house!==undefined){const [hx,hy]=HOUSES[l.house],d=Math.hypot(hx-av.x,hy-av.y);op=roster()[l.house]===me?1:Math.max(0,Math.min(1,(150-d)/50))}if(op<=0){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=op;l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
   R.render(scene,cam);
  }
- return {scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
+ return {scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
 }
 
 if(location.protocol==='file:')window.__eco={av,walkTo:(...a)=>walkTo(...a),route,onIsland,SPOTS,ISL,BRIDGES,joyV,get G3(){return G3}};
