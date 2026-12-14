@@ -511,18 +511,32 @@ async function openChat(){if(!me){afterLogin=null;open('login');return}
  lastChatSent=Date.now();chatSeen=Math.max(chatSeen,lastChatSent);await put('msgs',{id:uid('c'),from:me,to:'*',text:txt,ts:Date.now(),read:true});beep('ok')}
 function chatTick(){const nw=pubChats().filter(m=>m.ts>chatSeen&&m.from!==me);if(!nw.length)return;chatSeen=Math.max(...nw.map(m=>m.ts));const box=$('#chatToast');if(!box)return;nw.slice(-2).forEach(m=>{const d=document.createElement('div');d.innerHTML=`<b>${h(disp(m.from))}</b>${h(m.text)}`;box.appendChild(d);setTimeout(()=>d.remove(),5000)});while(box.children.length>3)box.firstChild.remove()}
 setInterval(chatTick,1000);
-/* 캐롤 오르골 (1929년 이전 공개 저작물 멜로디) */
+/* 캐롤 피아노 (1929년 이전 공개 저작물 멜로디) */
 const SONGS=[
  ['E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'E5',1,'D5',1,'D5',1,'E5',1,'D5',2,'G5',2,'E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'G5',1,'G5',1,'F5',1,'D5',1,'C5',4],
  ['D4',1,'G4',1,'G4',.5,'A4',.5,'G4',.5,'F#4',.5,'E4',1,'E4',1,'E4',1,'A4',1,'A4',.5,'B4',.5,'A4',.5,'G4',.5,'F#4',1,'D4',1,'D4',1,'B4',1,'B4',.5,'C5',.5,'B4',.5,'A4',.5,'G4',1,'E4',1,'D4',.5,'D4',.5,'E4',1,'A4',1,'F#4',1,'G4',3],
  ['G4',1.5,'A4',.5,'G4',1,'E4',3,'G4',1.5,'A4',.5,'G4',1,'E4',3,'D5',2,'D5',1,'B4',3,'C5',2,'C5',1,'G4',3,'A4',2,'A4',1,'C5',1.5,'B4',.5,'A4',1,'G4',1.5,'A4',.5,'G4',1,'E4',3,'A4',2,'A4',1,'C5',1.5,'B4',.5,'A4',1,'G4',1.5,'A4',.5,'G4',1,'E4',3,'D5',2,'D5',1,'F5',1.5,'D5',.5,'B4',1,'C5',3,'E5',3,'C5',1.5,'G4',.5,'E4',1,'G4',1.5,'F4',.5,'D4',1,'C4',4],
  ['G4',1.5,'F4',.5,'E4',1,'D4',1,'C4',1,'D4',1,'E4',1,'C4',1,'D4',.5,'E4',.5,'F4',.5,'D4',.5,'E4',1.5,'D4',.5,'C4',1,'B3',1,'C4',2,'G4',1.5,'F4',.5,'E4',1,'D4',1,'C4',1,'D4',1,'E4',1,'C4',1,'D4',.5,'E4',.5,'F4',.5,'D4',.5,'E4',1.5,'D4',.5,'C4',1,'B3',1,'C4',2]];
 const NF=n=>{const m=n.match(/^([A-G])(#?)(\d)$/),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+(+m[3]+1)*12;return 440*Math.pow(2,(k-69)/12)};
-let music=false,mctx=null,mGain=null,mSong=Math.floor(Math.random()*SONGS.length),mIdx=0,mNext=0,mTimer=null;
-function mNote(f,t,dur){const o=mctx.createOscillator(),o2=mctx.createOscillator(),g=mctx.createGain(),g2=mctx.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*3.01;g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(mGain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.9,dur*1.6));o.start(t);o2.start(t);o.stop(t+Math.max(1,dur*1.7));o2.stop(t+Math.max(1,dur*1.7))}
-function mSched(){if(!music||!mctx)return;const Q=.46;while(mNext<mctx.currentTime+1.2){const S=SONGS[mSong];if(mIdx>=S.length){mSong=(mSong+1)%SONGS.length;mIdx=0;mNext+=2.2;continue}const n=S[mIdx],d=S[mIdx+1];mNote(NF(n),mNext,d*Q);if(mIdx%8===0)mNote(NF(n)/4,mNext,d*Q*1.5);mNext+=d*Q;mIdx+=2}}
+let music=false,mctx=null,mGain=null,mWave=null,mSong=Math.floor(Math.random()*SONGS.length),mIdx=0,mNext=0,mPos=0,mTimer=null;
+const SKEY=[0,7,0,0],SMET=[4,3,3,4],SOFF=[0,1,0,0],STEMPO=[.36,.4,.4,.36];
+const MIDI=n=>{const m=n.match(/^([A-G])(#?)(\d)$/);return {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+(+m[3]+1)*12};
+const HZ=m=>440*Math.pow(2,(m-69)/12);
+function mInit(){mctx=mctx||new (window.AudioContext||window.webkitAudioContext)();if(mGain)return;mGain=mctx.createGain();mGain.gain.value=.07;
+ const dry=mctx.createGain();dry.gain.value=.85;mGain.connect(dry);dry.connect(mctx.destination);
+ try{const len=mctx.sampleRate*1.6|0,ir=mctx.createBuffer(2,len,mctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}const cv=mctx.createConvolver();cv.buffer=ir;const wet=mctx.createGain();wet.gain.value=.22;mGain.connect(cv);cv.connect(wet);wet.connect(mctx.destination)}catch(e){}
+ const re=new Float32Array([0,0,0,0,0,0,0,0]),im=new Float32Array([0,1,.42,.22,.12,.06,.035,.02]);mWave=mctx.createPeriodicWave(re,im)}
+function piano(m,t,dur,vel){const f=HZ(m),g=mctx.createGain(),lp=mctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*8),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*2.2),t+.6);
+ const end=t+dur+.9;[0,4].forEach(dc=>{const o=mctx.createOscillator();o.setPeriodicWave(mWave);o.frequency.value=f;o.detune.value=dc;o.connect(lp);o.start(t);o.stop(end+.05)});
+ lp.connect(g);g.connect(mGain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.006);g.gain.exponentialRampToValueAtTime(vel*.35,t+.28);g.gain.setTargetAtTime(vel*.12,t+.28,dur*.8+.2);g.gain.setTargetAtTime(.0001,t+dur,.18)}
+function chordAt(m,key){const pc=((m-key)%12+12)%12;const r=[0,4,7].includes(pc)?0:[5,9].includes(pc)?5:7;return key+r}
+function mSched(){if(!music||!mctx)return;while(mNext<mctx.currentTime+1.2){const S=SONGS[mSong];if(mIdx>=S.length){mSong=(mSong+1)%SONGS.length;mIdx=0;mPos=0;mNext+=1.6;continue}
+ const Q=STEMPO[mSong],m=MIDI(S[mIdx]),d=S[mIdx+1],beat=mPos+SOFF[mSong],met=SMET[mSong];
+ piano(m,mNext,d*Q,.55);
+ if(Math.abs(beat/met-Math.round(beat/met))<1e-6||(met===4&&Math.abs(beat/2-Math.round(beat/2))<1e-6)){const r=chordAt(m,SKEY[mSong]),len=(met===4?2:met)*Q;piano(36+((r%12)+12)%12,mNext,len,.32);[0,4,7].forEach(iv=>piano(48+((r%12)+12)%12+iv,mNext+.01,len,.13))}
+ mNext+=d*Q;mPos+=d;mIdx+=2}}
 function setMusic(on){music=on;try{localStorage.setItem('eco_music',on?'1':'0')}catch(e){}const b=$('#musBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'캐롤 끄기':'캐롤 켜기');b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 17V5l11-2v12" stroke="#1f2f3a" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="#1f2f3a"/><circle cx="17.5" cy="15" r="2.8" fill="#1f2f3a"/>${on?'':'<path d="M3 3l18 18" stroke="#e5484d" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`}
- if(on){try{mctx=mctx||new (window.AudioContext||window.webkitAudioContext)();if(!mGain){mGain=mctx.createGain();mGain.gain.value=.045;mGain.connect(mctx.destination)}mctx.resume();mNext=mctx.currentTime+.2;mIdx=0;clearInterval(mTimer);mTimer=setInterval(mSched,250);mSched()}catch(e){}}else{clearInterval(mTimer);mTimer=null;if(mctx)mctx.suspend()}}
+ if(on){try{mInit();mctx.resume();mNext=mctx.currentTime+.2;mIdx=0;mPos=0;clearInterval(mTimer);mTimer=setInterval(mSched,250);mSched()}catch(e){}}else{clearInterval(mTimer);mTimer=null;if(mctx)mctx.suspend()}}
 document.addEventListener('visibilitychange',()=>{if(!mctx)return;if(document.hidden)mctx.suspend();else if(music)mctx.resume()});
 const unread=()=>me?D.msgs.filter(m=>m.to===me&&!m.read&&!m.hidden).length:0;
 const PRESET=['오늘도 멋져!','같이 나무 심으러 가자!','텀블러 최고!','고마워!','퀴즈 같이 풀자!','우리 트리 꼭 완성하자!'];
