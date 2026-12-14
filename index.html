@@ -134,6 +134,8 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 .svm{display:flex;flex-wrap:wrap;gap:8px}.svm button{min-height:40px;padding:6px 14px;border-radius:99px;background:#f2f6f8;border:2px solid transparent;font-weight:700;color:var(--ink)}.svm button[aria-pressed=true]{background:#eaf3ff;border-color:#2f7fd6}
 .svq textarea{width:100%;box-sizing:border-box}
 .svBanner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(90deg,#fff4c9,#ffe9a8);border:2px solid #f2cf5b;border-radius:16px;padding:12px 14px;margin-bottom:14px;color:#3a2a00;font-size:15px;min-height:0;cursor:pointer}.svBanner .tag{margin-left:auto}
+#svFloat{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 64px);background:linear-gradient(90deg,#fff4c9,#ffe39a);border:2px solid #f2cf5b;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:#3a2a00;box-shadow:0 4px 12px rgba(120,90,0,.25);animation:svPulse 1.8s ease-in-out infinite;min-height:0}
+@keyframes svPulse{50%{transform:scale(1.06)}}
 .svstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.svstat div{background:#f5f9fb;border-radius:14px;padding:12px;text-align:center}.svstat b{display:block;font-size:22px}
 .up{color:#1f8a4c;font-weight:800}.dn{color:#c2412d;font-weight:800}
 
@@ -177,6 +179,7 @@ body.sheetopen #joy{display:none}
  <button class="round" id="sndBtn" aria-label="소리 켜기"></button>
 </div>
 <div id="chatToast" aria-live="polite"></div>
+<button id="svFloat" class="hide" data-svgo="pre"></button>
 <div id="rotate">가로로 돌리면 마을이 더 넓게 보여요</div>
 <button id="act" class="hide"><b>A</b><span id="actT">들어가기</span></button>
 <div id="place" class="hide" role="region" aria-live="polite"></div>
@@ -593,7 +596,8 @@ $('#v-survey').addEventListener('click',async e=>{const b=e.target.closest('[dat
   const bz=+cfg.svBerry||0;if(bz>0)await put('ledger',{id:`SV_${k}_${me}`,crew:me,amt:bz,reason:(k==='pre'?'사전':'사후')+' 설문 참여',ts:Date.now()});
   svAns={};$('#v-survey').dataset.kind='';beep('coin');render();note('고마워요!',bz>0?`${bz}베리를 받았어요. 솔직하게 답해 줘서 고마워요!`:'솔직하게 답해 줘서 고마워요!')}});
 $('#v-survey').addEventListener('input',e=>{const t=e.target.closest('[data-svo]');if(t)svAns[t.dataset.svo]=t.value});
-async function svNudge(){if(!me||view||!$('#pop').classList.contains('hide'))return;const k=svTodo().find(k=>!svNudged[k]);if(!k)return;svNudged[k]=1;
+function svFloatUpd(){const b=$('#svFloat');if(!b)return;const k=svTodo()[0];if(!k||view){b.classList.add('hide');return}b.dataset.svgo=k;b.textContent=`${k==='pre'?'📝 사전':'📮 사후'} 설문하고 ${fmt(cfg.svBerry||0)}베리 받기`;b.classList.remove('hide')}
+async function svNudge(){svFloatUpd();if(!me||view||!$('#pop').classList.contains('hide'))return;const k=svTodo().find(k=>!svNudged[k]);if(!k)return;svNudged[k]=1;
  const v=await pop(k==='pre'?'사전 설문을 부탁해요':'사후 설문이 열렸어요!',`${k==='pre'?'챌린지를 시작하기 전 내 모습을 알려 주세요. 3분이면 돼요.':'2주 동안 무엇이 달라졌는지 알려 주세요.'}<br><b style="color:#b0521c">끝내면 ${fmt(cfg.svBerry||0)}베리를 받아요!</b>`,[{t:'나중에',c:'ghost',v:0},{t:'지금 하기',v:1}]);if(v)open('survey',k)}
 const mailShown=new Set();let mailBusy=false;
 async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
