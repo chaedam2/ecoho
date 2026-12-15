@@ -140,6 +140,15 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 #drop.over{outline:3px dashed #2f7fd6;outline-offset:-6px}
 .lab.nm.buff{background:#fff1e0;color:#b4500f;box-shadow:0 0 0 2px #ffb46b,0 4px 10px rgba(255,140,40,.35)}
 .item.soldout .ph img,.item.soldout .ph svg{filter:grayscale(1);opacity:.55}.item.soldout{opacity:.85}.item .ph{position:relative}.soldTag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#e5484d;color:#fff;font-weight:900;font-size:18px;padding:4px 14px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.gachaBtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:12px;border-radius:16px;border:2px solid #b39cff;background:linear-gradient(90deg,#f3edff,#ffeef7);font-weight:900;font-size:16px;color:#4b2fa6;cursor:pointer;min-height:0}.gachaBtn small{font-weight:600;font-size:12px;color:#6b5aa8}
+.gaMachine{display:inline-block}.gaMachine.shake{animation:gaShake .25s ease-in-out infinite}@keyframes gaShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.gaRates{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.gaRates span{font-size:11px;font-weight:800;border:1.5px solid;border-radius:99px;padding:2px 8px;background:#fff}
+.gaReveal{animation:gaPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes gaPop{from{transform:scale(.3);opacity:0}}
+.gaRar{display:inline-block;background:var(--rc);color:#fff;font-weight:900;border-radius:99px;padding:3px 14px;font-size:14px}.gaIcon{font-size:72px;line-height:1.2;filter:drop-shadow(0 0 14px var(--rc))}.gaName{font-size:22px;font-weight:900;color:var(--rc)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cfFall 2.2s ease-in forwards}@keyframes cfFall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+.whWrap{position:relative;display:inline-block;margin-top:14px}.whPin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #2a2a33;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#spinFloat{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 64px);background:linear-gradient(90deg,#ffe2f0,#e8ddff);border:2px solid #b39cff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:#4b2fa6;box-shadow:0 4px 12px rgba(90,60,180,.25);animation:svPulse 1.8s ease-in-out infinite;min-height:0}
+.streak{font-size:22px;font-weight:900;color:#e5484d;margin-bottom:10px}
 .svstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.svstat div{background:#f5f9fb;border-radius:14px;padding:12px;text-align:center}.svstat b{display:block;font-size:22px}
 .up{color:#1f8a4c;font-weight:800}.dn{color:#c2412d;font-weight:800}
 
@@ -184,6 +193,7 @@ body.sheetopen #joy{display:none}
 </div>
 <div id="chatToast" aria-live="polite"></div>
 <button id="svFloat" class="hide" data-svgo="pre"></button>
+<button id="spinFloat" class="hide" data-spin>🎡 오늘의 룰렛 돌리기</button>
 <div id="rotate">가로로 돌리면 마을이 더 넓게 보여요</div>
 <button id="act" class="hide"><b>A</b><span id="actT">들어가기</span></button>
 <div id="place" class="hide" role="region" aria-live="polite"></div>
@@ -472,7 +482,7 @@ const DEF={
  prompt:'너는 중학교 환경 실천 미션의 사진 확인 도우미야. 미션: {미션}\n인정 기준: {기준}\n사진이 기준에 맞는 실천을 보여 주는지 판단해. 사람 얼굴은 판단에 쓰지 마.\n아래 JSON으로만 답해.\n{"pass": true 또는 false, "reason": "승인자에게 보여 줄 짧은 한 문장"}'
 };
 let cfg=structuredClone(DEF);
-const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[]};
+const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[]};
 let db=null,assets=null,mode='init',cfgReady=false,me=null,role=null,lastAct=Date.now();
 let shopAll=false,qs={mis:null,file:null},mFilter='all',admTab='subs',view=null,afterLogin=null,quizRun=null,sound=false;
 
@@ -520,9 +530,9 @@ const misColor=id=>{if(String(id).startsWith('r'))return '#eab23a';const i=cfg.m
 const SKINS=['#ffe4cf','#f6d2b0','#e3b48c','#bf8a62'];
 const HAIRCS=['#3b2a22','#5a3a26','#2a2a33','#7a4a2a','#a8743f','#d9b36a'];
 const HAIRS=[['short','짧은 머리'],['long','긴 머리'],['bun','똥머리']];
-const CL_HATS=[['beanie','털모자',0],['none','안 쓰기',0],['earmuff','귀마개',20],['santa','산타 모자',30],['antler','루돌프 뿔',40],['bear','곰돌이 모자',50],['cat','고양이 모자',50],['rabbit','토끼 모자',50],['crown','왕관',60]];
+const CL_HATS=[['beanie','털모자',0],['none','안 쓰기',0],['earmuff','귀마개',20],['santa','산타 모자',30],['antler','루돌프 뿔',40],['bear','곰돌이 모자',50],['cat','고양이 모자',50],['rabbit','토끼 모자',50],['crown','왕관',60],['flower','꽃핀',-1],['ribbon','리본',-1],['star','별 머리띠',-1],['halo','천사 링',-1]];
 const CL_TOPS=[['sweater','스웨터',0],['parka','패딩',30],['santa','산타 옷',40]];
-const CL_ACC=[['scarf','목도리',0],['glasses','안경',20]];
+const CL_ACC=[['scarf','목도리',0],['glasses','안경',20],['cape','빨간 망토',-1],['wings','천사 날개',-1]];
 const CL_PRICE=k=>{const [t,v]=k.split(':');const L=t==='hat'?CL_HATS:t==='top'?CL_TOPS:CL_ACC;const f=L.find(x=>x[0]===v);return f?f[2]:0};
 const CL_NAME=k=>{const [t,v]=k.split(':');const L=t==='hat'?CL_HATS:t==='top'?CL_TOPS:CL_ACC;const f=L.find(x=>x[0]===v);return f?f[1]:v};
 function lookOf(n){const i=Math.max(0,roster().indexOf(n)),c=HAT[i%HAT.length],d=(n&&crewDoc(n))||{};const def={skin:0,hair:'short',hairC:i%HAIRCS.length,hat:'beanie',hatC:c,top:'sweater',topC:c,scarf:true,glasses:false};if(!n)Object.assign(def,{hatC:'#9fb4c0',topC:'#9fb4c0',hairC:3});return Object.assign(def,d.look||{})}
@@ -652,7 +662,7 @@ $('#v-survey').addEventListener('click',async e=>{const b=e.target.closest('[dat
   const bz=+cfg.svBerry||0;if(bz>0)await put('ledger',{id:`SV_${k}_${me}`,crew:me,amt:bz,reason:(k==='pre'?'사전':'사후')+' 설문 참여',ts:Date.now()});
   svAns={};$('#v-survey').dataset.kind='';beep('coin');render();note('고마워요!',bz>0?`${bz}베리를 받았어요. 솔직하게 답해 줘서 고마워요!`:'솔직하게 답해 줘서 고마워요!')}});
 $('#v-survey').addEventListener('input',e=>{const t=e.target.closest('[data-svo]');if(t)svAns[t.dataset.svo]=t.value});
-function svFloatUpd(){const b=$('#svFloat');if(!b)return;const k=svTodo()[0];if(!k||view){b.classList.add('hide');return}b.dataset.svgo=k;b.textContent=`${k==='pre'?'📝 사전':'📮 사후'} 설문하고 ${fmt(cfg.svBerry||0)}베리 받기`;b.classList.remove('hide')}
+function svFloatUpd(){spinFloatUpd();const b=$('#svFloat');if(!b)return;const k=svTodo()[0];if(!k||view){b.classList.add('hide');return}b.dataset.svgo=k;b.textContent=`${k==='pre'?'📝 사전':'📮 사후'} 설문하고 ${fmt(cfg.svBerry||0)}베리 받기`;b.classList.remove('hide')}
 async function svNudge(){svFloatUpd();if(!me||view||!$('#pop').classList.contains('hide'))return;const k=svTodo().find(k=>!svNudged[k]);if(!k)return;svNudged[k]=1;
  const v=await pop(k==='pre'?'사전 설문을 부탁해요':'사후 설문이 열렸어요!',`${k==='pre'?'챌린지를 시작하기 전 내 모습을 알려 주세요. 3분이면 돼요.':'2주 동안 무엇이 달라졌는지 알려 주세요.'}<br><b style="color:#b0521c">끝내면 ${fmt(cfg.svBerry||0)}베리를 받아요!</b>`,[{t:'나중에',c:'ghost',v:0},{t:'지금 하기',v:1}]);if(v)open('survey',k)}
 const mailShown=new Set();let mailBusy=false;
@@ -689,19 +699,20 @@ function mSched(){if(!music||!mctx)return;while(mNext<mctx.currentTime+1.2){cons
 function setMusic(on){music=on;try{localStorage.setItem('eco_music',on?'1':'0')}catch(e){}const b=$('#musBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'캐롤 끄기':'캐롤 켜기');b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 17V5l11-2v12" stroke="#1f2f3a" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="#1f2f3a"/><circle cx="17.5" cy="15" r="2.8" fill="#1f2f3a"/>${on?'':'<path d="M3 3l18 18" stroke="#e5484d" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`}
  if(on){try{mInit();mctx.resume();mNext=mctx.currentTime+.2;mIdx=0;mPos=0;clearInterval(mTimer);mTimer=setInterval(mSched,250);mSched()}catch(e){}}else{clearInterval(mTimer);mTimer=null;if(mctx)mctx.suspend()}}
 document.addEventListener('visibilitychange',()=>{if(!mctx)return;if(document.hidden)mctx.suspend();else if(music)mctx.resume()});
-let clPrev=null;
+let clPrev=null,gachaNext=false;
 async function openCloset(){if(!me){afterLogin=null;open('login');return}try{localStorage.setItem('eco_closet_seen','1')}catch(e){}render();if(!G3||!G3.preview){note('옷장','이 기기에서는 3D 미리보기를 쓸 수 없어요.');return}
  const sel=Object.assign({},lookOf(me)),owned=new Set(ownedOf(me));
  const row=(title,items)=>`<div class="clSec"><h4>${title}</h4><div class="clRow">${items}</div></div>`;
  const chip=(k,v,label,price)=>{const on=String(sel[k])===String(v),key=(k==='hat'?'hat:':k==='top'?'top:':'acc:')+v,have=!price||owned.has(key);return `<button data-cl="${k}|${v}" aria-pressed="${on}">${label}${price?(have?'<span class="own">✓</span>':`<span class="pr">${price}베리</span>`):''}</button>`};
  const sw=(k,v,col)=>`<button class="sw" data-cl="${k}|${v}" aria-pressed="${String(sel[k])===String(v)}" style="background:${col}" aria-label="색"></button>`;
- const build=()=>row('모자',CL_HATS.map(([v,l,p])=>chip('hat',v,l,p)).join(''))+(['beanie','earmuff','cat'].includes(sel.hat)?row('모자 색',HAT.slice(0,8).map((c,i)=>sw('hatC',c,c)).join('')):'')+row('옷',CL_TOPS.map(([v,l,p])=>chip('top',v,l,p)).join(''))+(sel.top!=='santa'?row('옷 색',HAT.slice(0,8).map(c=>sw('topC',c,c)).join('')):'')+row('소품',`<button data-cl="scarf|${!sel.scarf}" aria-pressed="${!!sel.scarf}">목도리</button><button data-cl="glasses|${!sel.glasses}" aria-pressed="${!!sel.glasses}">안경${owned.has('acc:glasses')?'<span class="own">✓</span>':'<span class="pr">20베리</span>'}</button>`)+row('머리 모양',HAIRS.map(([v,l])=>chip('hair',v,l,0)).join(''))+row('머리 색',HAIRCS.map((c,i)=>sw('hairC',i,c)).join(''))+row('피부',SKINS.map((c,i)=>sw('skin',i,c)).join(''));
+ const build=()=>row('모자',CL_HATS.filter(([v,,p])=>p>=0||owned.has('hat:'+v)).map(([v,l,p])=>chip('hat',v,l,p)).join(''))+(['beanie','earmuff','cat'].includes(sel.hat)?row('모자 색',HAT.slice(0,8).map((c,i)=>sw('hatC',c,c)).join('')):'')+row('옷',CL_TOPS.map(([v,l,p])=>chip('top',v,l,p)).join(''))+(sel.top!=='santa'?row('옷 색',HAT.slice(0,8).map(c=>sw('topC',c,c)).join('')):'')+row('소품',`<button data-cl="scarf|${!sel.scarf}" aria-pressed="${!!sel.scarf}">목도리</button><button data-cl="glasses|${!sel.glasses}" aria-pressed="${!!sel.glasses}">안경${owned.has('acc:glasses')?'<span class="own">✓</span>':'<span class="pr">20베리</span>'}</button>${owned.has('acc:cape')?`<button data-cl="cape|${!sel.cape}" aria-pressed="${!!sel.cape}">빨간 망토<span class="own">✨</span></button>`:''}${owned.has('acc:wings')?`<button data-cl="wings|${!sel.wings}" aria-pressed="${!!sel.wings}">천사 날개<span class="own">✨</span></button>`:''}`)+`<div class="clSec"><button class="gachaBtn" data-gachaclose>🎰 럭키 옷 뽑기 <small>뽑기에서만 나오는 옷이 있어요!</small></button></div>`+row('머리 모양',HAIRS.map(([v,l])=>chip('hair',v,l,0)).join(''))+row('머리 색',HAIRCS.map((c,i)=>sw('hairC',i,c)).join(''))+row('피부',SKINS.map((c,i)=>sw('skin',i,c)).join(''));
  const cost=()=>lookNeeds(sel).filter(k=>!owned.has(k));
  const costTxt=()=>{const L=cost(),sum=L.reduce((a,k)=>a+CL_PRICE(k),0);return L.length?`새로 살 것: ${L.map(k=>h(CL_NAME(k))).join(', ')} · <b style="color:#b0521c">${sum}베리</b> <span class="mute">(내 베리 ${fmt(bal(me))})</span>`:'<span class="mute">무료로 갈아입을 수 있어요</span>'};
  const v=await pop('옷장',`<div class="clTop"><canvas id="clPrev"></canvas><p class="mute" style="margin:4px 0 0;font-size:12px">캐릭터를 옆으로 밀면 돌아가요</p></div><div id="clBox">${build()}</div><div id="clCost">${costTxt()}</div>`,[{t:'취소',c:'ghost',v:0},{t:'입기',v:1}],el=>{
   try{clPrev=G3.preview(el.querySelector('#clPrev'));clPrev.set(sel)}catch(e){clPrev=null}
-  el.querySelector('#clBox').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const [k,val]=b.dataset.cl.split('|');sel[k]=val==='true'?true:val==='false'?false:/^\d+$/.test(val)&&(k==='skin'||k==='hairC')?+val:val;el.querySelector('#clBox').innerHTML=build();el.querySelector('#clCost').innerHTML=costTxt();if(clPrev)clPrev.set(sel);beep('step')})});
+  el.querySelector('#clBox').addEventListener('click',e=>{if(e.target.closest('[data-gachaclose]')){gachaNext=true;const bb=[...document.querySelectorAll('#popA button')][0];bb&&bb.click();return}const b=e.target.closest('[data-cl]');if(!b)return;const [k,val]=b.dataset.cl.split('|');sel[k]=val==='true'?true:val==='false'?false:/^\d+$/.test(val)&&(k==='skin'||k==='hairC')?+val:val;el.querySelector('#clBox').innerHTML=build();el.querySelector('#clCost').innerHTML=costTxt();if(clPrev)clPrev.set(sel);beep('step')})});
  if(clPrev){clPrev.stop();clPrev=null}
+ if(gachaNext){gachaNext=false;openGacha();return}
  if(!v)return;const need=cost(),sum=need.reduce((a,k)=>a+CL_PRICE(k),0);
  if(sum>0){if(bal(me)<sum){note('베리가 부족해요',`${sum}베리가 필요한데 지금 ${fmt(bal(me))}베리가 있어요. 미션으로 베리를 더 모아 봐요!`);return}
   const ok=await pop('사서 입을까요?',`${need.map(k=>h(CL_NAME(k))).join(', ')}<br><b>${sum}베리</b>를 써요. 한 번 사면 계속 입을 수 있어요.`,[{t:'취소',c:'ghost',v:0},{t:'사고 입기',v:1}]);if(!ok)return;
@@ -960,11 +971,11 @@ function renderQuest(){
 }
 function renderQuiz(){
  const el=$('#v-quiz'),done=quizDone(me);
- if(done&&!quizRun){el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 퀴즈를 마쳤어요!</div><p class="mute" style="margin:0 0 6px">${done.score}/${done.n}문제 정답 · ${coin(done.score*cfg.quizBerry)} 베리를 받았어요</p>${(()=>{const b=bonusLeft();return b>0?`<div class="card" style="margin:14px 0 0;background:#fff7e6;border:2px solid #f2cf5b"><b>🎯 보너스 판</b><p class="mute" style="margin:4px 0 8px">${QB_N}문제 · 맞히면 문제당 ${coin(qbBerry())} 베리 · 오늘 ${b}번 남음</p><button class="btn gold" id="qzMore">한 판 더 풀기</button></div>`:`<div class="card" style="margin:14px 0 0"><b>📚 연습 모드</b><p class="mute" style="margin:4px 0 8px">오늘 보너스 판을 다 풀었어요. 베리는 없지만 문제는 계속 풀 수 있어요!</p><button class="btn" id="qzPrac">연습 문제 풀기</button></div>`})()}<p class="mute" style="margin-top:12px">내일은 새 문제 ${dailyQ(ymd(new Date(Date.now()+864e5))).length}개가 등대에 올라와요.</p></div>`;return}
+ if(done&&!quizRun){el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 퀴즈를 마쳤어요!</div><p class="mute" style="margin:0 0 6px">${done.score}/${done.n}문제 정답 · ${coin(done.score*cfg.quizBerry)} 베리를 받았어요</p>${(()=>{const b=bonusLeft();return b>0?`<div class="card" style="margin:14px 0 0;background:#fff7e6;border:2px solid #f2cf5b"><b>🎯 보너스 판</b><p class="mute" style="margin:4px 0 8px">${QB_N}문제 · 맞히면 문제당 ${coin(qbBerry())} 베리 · 오늘 ${b}번 남음</p><button class="btn gold" id="qzMore">한 판 더 풀기</button></div>`:''})()}${(()=>{const L=chalBest().slice(0,3);return `<div class="card" style="margin:14px 0 0;background:#fff0f0;border:2px solid #ffb3b3"><b>🔥 연속 정답 챌린지</b><p class="mute" style="margin:4px 0 8px">틀릴 때까지 계속! 5연속이면 🎟️ 옷 뽑기권 (하루 1장)</p>${L.length?`<p style="margin:0 0 8px;font-size:14px">오늘의 TOP ${L.map(([n,v],i)=>`${['🥇','🥈','🥉'][i]} ${h(disp(n))} ${v}`).join(' · ')}</p>`:''}<button class="btn" id="qzChal" style="background:#e5484d;border-color:#e5484d;color:#fff">도전하기</button></div>`})()}${canSpin()?`<div class="card" style="margin:14px 0 0"><b>🎡 오늘의 행운 룰렛이 열렸어요!</b><button class="btn gold" data-spin style="margin-top:8px">룰렛 돌리기</button></div>`:''}<p class="mute" style="margin-top:12px">내일은 새 문제 ${dailyQ(ymd(new Date(Date.now()+864e5))).length}개가 등대에 올라와요.</p></div>`;return}
  if(!quizRun){const bank=quizBank();if(!bank.length){el.innerHTML='<div class="empty">아직 퀴즈가 없어요.</div>';return}
   el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 환경 퀴즈 ${quizCount()}문제</div>${todayNew().length?`<p style="margin:4px 0;font-weight:700;color:#b0521c">🆕 오늘 새로 열린 문제 ${todayNew().length}개 포함!</p>`:''}<p class="mute">한 문제 맞힐 때마다 ${coin(cfg.quizBerry)} 베리가 바로 들어와요. 다 풀면 보너스 판(하루 ${QB_MAX}번)과 연습 모드도 열려요!</p><button class="btn green" id="qzStart" style="margin-top:8px">퀴즈 시작</button></div>`;return}
  const Q=quizRun.qs[quizRun.i],ans=quizRun.ans[quizRun.i];
- el.innerHTML=`<div class="qz"><div class="qdots">${quizRun.qs.map((_,i)=>`<i class="${i<=quizRun.i?'on':''}"></i>`).join('')}</div><div class="qq">${h(Q.q)}</div><div class="opts ${Q.ox?'ox':''}">${Q.opts.map(o=>`<button data-qa="${h(o)}" ${ans!==undefined?'disabled':''} class="${ans!==undefined?(o===Q.a?'right':o===ans?'wrong':''):''}">${h(o)}</button>`).join('')}</div>${ans!==undefined?`<p style="margin:16px 0 0;font-size:17px"><b style="color:${ans===Q.a?'var(--green)':'var(--red)'}">${ans===Q.a?'정답!':'아쉬워요!'}</b> ${ans===Q.a?'':`정답은 <b>${h(Q.a)}</b>. `}${h(Q.e)}</p><button class="btn" id="qzNext" style="margin-top:14px">${quizRun.i<quizRun.qs.length-1?'다음 문제':'결과 보기'}</button>`:''}</div>`;
+ el.innerHTML=`<div class="qz">${quizRun.mode==='chal'?`<div class="streak">🔥 ${quizRun.qs.filter((q,i)=>quizRun.ans[i]===q.a).length}연속 정답</div>`:`<div class="qdots">${quizRun.qs.map((_,i)=>`<i class="${i<=quizRun.i?'on':''}"></i>`).join('')}</div>`}<div class="qq">${h(Q.q)}</div><div class="opts ${Q.ox?'ox':''}">${Q.opts.map(o=>`<button data-qa="${h(o)}" ${ans!==undefined?'disabled':''} class="${ans!==undefined?(o===Q.a?'right':o===ans?'wrong':''):''}">${h(o)}</button>`).join('')}</div>${ans!==undefined?`<p style="margin:16px 0 0;font-size:17px"><b style="color:${ans===Q.a?'var(--green)':'var(--red)'}">${ans===Q.a?'정답!':'아쉬워요!'}</b> ${ans===Q.a?'':`정답은 <b>${h(Q.a)}</b>. `}${h(Q.e)}</p><button class="btn" id="qzNext" style="margin-top:14px">${quizRun.mode==='chal'?(ans===Q.a?'다음 문제 🔥':'결과 보기'):quizRun.i<quizRun.qs.length-1?'다음 문제':'결과 보기'}</button>`:''}</div>`;
 }
 function renderMarket(){
  $$('#mFilter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===mFilter));
@@ -972,7 +983,7 @@ function renderMarket(){
  const soldOut=i=>i.status==='sold'||(i.status==='listed'&&(+i.stock||0)<=0);
  const normal=[...L,...D.items.filter(i=>soldOut(i)&&i.type!=='box'&&(i.seller==='선장'||i.donate))].filter(i=>i.type!=='box').filter(i=>mFilter==='all'||(mFilter==='captain'&&i.seller==='선장')||(mFilter==='crew'&&i.seller!=='선장'));
  const boxes={};L.filter(i=>i.type==='box').forEach(i=>{(boxes[i.price]=boxes[i.price]||[]).push(i)});
- let html='';
+ let html=me&&(mFilter==='all')?`<button class="gachaBtn" data-gacha style="grid-column:1/-1">🎰 럭키 옷 뽑기 <small>15베리 또는 🎟️ 1장 · 전설 '천사 날개'가 나올지도?</small></button>`:'';
  if(mFilter==='all'||mFilter==='box')html+=Object.keys(boxes).sort((a,b)=>a-b).map(p=>{const n=boxes[p].reduce((a,i)=>a+(+i.stock||1),0);return `<div class="item box"><div class="ph">${BOXART}</div><div class="bd"><h3>랜덤박스</h3><p>베리로 사면 바로 열려요. 무엇이 나올지 몰라요. 내 물건이 나올 수도 있어요! · ${n}개 남음</p><div class="ft">${coin(p)}<button class="btn" data-boxbuy="${h(p)}">사기</button></div></div></div>`}).join('');
  if(mFilter!=='box')html+=normal.sort((a,b)=>soldOut(a)-soldOut(b)).map(i=>soldOut(i)?`<div class="item soldout"><div class="ph">${i.photo?`<img src="${imgSrc(i.photo)}" alt="">`:NOIMG}<span class="soldTag">품절</span></div><div class="bd"><span class="tag">${i.seller==='선장'?'선장의 물건':'선생님 기부'}</span><h3>${h(i.name)}</h3><p>${h(i.desc||'')}</p><div class="ft">${coin(i.price)}<button class="ghost" disabled style="font-size:13px">품절</button></div></div></div>`:`<div class="item"><div class="ph">${i.photo?`<img src="${imgSrc(i.photo)}" alt="">`:NOIMG}</div><div class="bd"><span class="tag">${i.seller==='선장'?'선장의 물건':i.donate?'선생님 기부':'아나바다'}</span><h3>${h(i.name)}</h3><p>${h(i.desc||'')}${(+i.stock||1)>1?` · ${h(i.stock)}개 남음`:''}${limLabel(i)?` <span class="tag wait">${limLabel(i)}</span>`:''}</p><div class="ft">${coin(i.price)}${me&&limHit(i,me)?`<button class="ghost" disabled style="font-size:13px">${i.limDay?'오늘 샀어요':'이미 샀어요'}</button>`:`<button class="btn" data-buy="${h(i.id)}">사기</button>`}</div></div></div>`).join('');
  $('#shop').innerHTML=html||'<div class="empty" style="grid-column:1/-1">아직 올라온 물건이 없어요. 곧 선장이 물건을 실어 올 거예요!</div>';
@@ -1035,12 +1046,49 @@ async function sendQuest(){
 
 /* ---------- quiz ---------- */
 function startQuiz(){const bank=quizBank(),r=(()=>{let s=hash(me+today())||1;return()=>(s=(s*16807)%2147483647)/2147483647})();const nq=new Set(todayNew().map(q=>q.q));const fresh=bank.map((_,i)=>i).filter(i=>nq.has(bank[i].q));const idx=fresh.concat(bank.map((_,i)=>i).filter(i=>!nq.has(bank[i].q)).sort(()=>r()-.5).slice(0,Math.max(0,Math.min(+cfg.quizN||3,bank.length-fresh.length))));quizRun={qs:idx.map(i=>{const q=bank[i];return Object.assign({},q,{q:(nq.has(q.q)?'🆕 ':'')+q.q,opts:q.ox?q.opts:[...q.opts].sort(()=>r()-.5)})}),i:0,ans:[]};renderQuiz()}
+/* ===== 뽑기권 · 럭키 옷 뽑기 · 행운 룰렛 · 연속 정답 챌린지 ===== */
+const tixOf=n=>D.tix.filter(t=>t.crew===n).reduce((a,t)=>a+(+t.amt||0),0);
+const addTix=(n,amt,reason,id)=>put('tix',{id:id||uid('t'),crew:n,amt,reason,ts:Date.now()});
+const GACHA=[['hat:flower','꽃핀','일반',30],['hat:ribbon','리본','일반',30],['hat:star','별 머리띠','레어',15],['acc:cape','빨간 망토','레어',15],['hat:halo','천사 링','전설',5],['acc:wings','천사 날개','전설',5]];
+const GA_COST=15,GA_DUP=5,RCOL={'일반':'#5f9ea0','레어':'#7b5cd6','전설':'#e0a100'};
+const pickW=L=>{let t=L.reduce((a,x)=>a+x[x.length-1],0),r=Math.random()*t;for(const x of L){r-=x[x.length-1];if(r<=0)return x}return L[L.length-1]};
+const CAPSULE='<svg viewBox="0 0 120 140" width="120" height="140"><rect x="22" y="96" width="76" height="34" rx="8" fill="#e5484d"/><circle cx="60" cy="56" r="44" fill="#dff3ff" stroke="#9cc9e0" stroke-width="4"/><circle cx="44" cy="52" r="12" fill="#ff8fb1"/><circle cx="70" cy="44" r="12" fill="#ffd84a"/><circle cx="62" cy="72" r="12" fill="#8fd0f0"/><circle cx="82" cy="64" r="10" fill="#b39cff"/><rect x="50" y="104" width="20" height="10" rx="3" fill="#7a1f22"/></svg>';
+async function openGacha(){if(!me){afterLogin=null;open('login');return}
+ const t=tixOf(me),b=bal(me);
+ const v=await pop('🎰 럭키 옷 뽑기',`<div style="text-align:center"><div class="gaMachine">${CAPSULE}</div><p style="margin:6px 0">뽑기에서만 나오는 특별한 옷!</p><div class="gaRates">${GACHA.map(([k,n,r])=>`<span style="border-color:${RCOL[r]};color:${RCOL[r]}">${r} · ${n}</span>`).join('')}</div><p class="mute" style="font-size:13px;margin:8px 0 0">이미 가진 옷이 나오면 ${GA_DUP}베리를 돌려받아요 · 내 🎟️ ${t}장 · 🍓 ${fmt(b)}베리</p></div>`,[{t:'닫기',c:'ghost',v:0},...(t>0?[{t:`🎟️ 뽑기권으로 (${t}장)`,v:2}]:[]),{t:`${GA_COST}베리로 뽑기`,v:1}]);
+ if(!v)return;
+ if(v===2){if(tixOf(me)<1)return;await addTix(me,-1,'옷 뽑기')}
+ else{if(bal(me)<GA_COST){note('베리가 부족해요',`${GA_COST}베리가 필요해요. 미션·퀴즈·룰렛으로 모아 봐요!`);return}await put('ledger',{id:'G'+uid('g'),crew:me,amt:-GA_COST,reason:'럭키 옷 뽑기',ts:Date.now()})}
+ const [k,name,rar]=pickW(GACHA),cd=crewDoc(me),dup=ownedOf(me).includes(k);
+ if(dup)await put('ledger',{id:'GD'+uid('g'),crew:me,amt:GA_DUP,reason:'뽑기 중복 보상: '+name,ts:Date.now()});
+ else await put('crew',Object.assign({},cd,{owned:[...new Set([...ownedOf(me),k])]}));
+ const w=await pop('두근두근...',`<div id="gaRes" style="text-align:center"><div class="gaMachine shake">${CAPSULE}</div><p class="mute">캡슐이 나오고 있어요!</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'옷장에서 입기',v:2},{t:'한 번 더',v:1}],el=>{beep('step');setTimeout(()=>{const r=el.querySelector('#gaRes');if(!r)return;r.innerHTML=`<div class="gaReveal" style="--rc:${RCOL[rar]}"><div class="gaRar">${rar}</div><div class="gaIcon">${{'hat:flower':'🌸','hat:ribbon':'🎀','hat:star':'⭐','acc:cape':'🦸','hat:halo':'😇','acc:wings':'🪽'}[k]}</div><div class="gaName">${h(name)}</div><p>${dup?`이미 가진 옷이라 ${GA_DUP}베리를 돌려받았어요!`:'새 옷을 얻었어요! 옷장에서 입어 봐요.'}</p></div>`;if(rar==='전설'||rar==='레어')confetti();beep(rar==='전설'?'coin':'ok');const t2=el.closest('#pop')&&el.closest('#pop').querySelector('#popT');if(t2)t2.textContent=rar==='전설'?'✨ 전설 등장! ✨':rar==='레어'?'🎉 레어!':'캡슐 열기!'},1700)});
+ if(w===1)openGacha();else if(w===2)openCloset()}
+function confetti(){const box=document.createElement('div');box.className='confetti';for(let i=0;i<40;i++){const d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.background=['#ff8fb1','#ffd84a','#8fd0f0','#b39cff','#5fd38d'][i%5];d.style.animationDelay=Math.random()*.4+'s';d.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(d)}document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}
+const WHEEL=[['1베리',1,25,'#ffd9e2'],['2베리',2,22,'#d9f0ff'],['🎟️ 뽑기권','t',13,'#fff1b8'],['3베리',3,15,'#e3dbff'],['꽝',0,10,'#eeeeee'],['5베리',5,10,'#d6f5e3'],['10베리',10,5,'#ffe2c7']];
+const spunToday=n=>D.spins.some(x=>x.crew===n&&x.date===today());
+const spinUnlocked=n=>D.subs.some(x=>x.crew===n&&x.date===today())||!!quizDone(n);
+const canSpin=()=>me&&!spunToday(me)&&spinUnlocked(me);
+function wheelSVG(){const n=WHEEL.length,R=110;let g='';WHEEL.forEach(([l,,,c],i)=>{const a0=i/n*Math.PI*2-Math.PI/2,a1=(i+1)/n*Math.PI*2-Math.PI/2,x0=Math.cos(a0)*R,y0=Math.sin(a0)*R,x1=Math.cos(a1)*R,y1=Math.sin(a1)*R,am=(a0+a1)/2;g+=`<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${Math.cos(am)*R*.62}" y="${Math.sin(am)*R*.62}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#33414a" transform="rotate(${am*180/Math.PI+90} ${Math.cos(am)*R*.62} ${Math.sin(am)*R*.62})">${l}</text>`});return `<svg viewBox="-120 -120 240 240" width="240" height="240"><circle r="118" fill="#e5484d"/><g id="whG">${g}</g><circle r="16" fill="#fff" stroke="#e5484d" stroke-width="4"/></svg>`}
+async function openSpin(){if(!me){afterLogin=null;open('login');return}
+ if(spunToday(me)){note('오늘은 이미 돌렸어요','내일 미션이나 퀴즈를 하고 다시 돌려요!');return}
+ if(!spinUnlocked(me)){note('🎡 룰렛 잠김','오늘 미션을 하나 인증하거나 퀴즈를 풀면 룰렛이 열려요!');return}
+ const idx=WHEEL.indexOf(pickW(WHEEL)),[label,prize]=WHEEL[idx],id='sp_'+ckey(me)+today();
+ await put('spins',{id,crew:me,date:today(),prize:label,ts:Date.now()});
+ if(prize==='t')await addTix(me,1,'행운 룰렛','T'+id);else if(prize>0)await put('ledger',{id:'SP'+id,crew:me,amt:prize,reason:'행운 룰렛',ts:Date.now()});
+ const seg=360/WHEEL.length,rot=360*6+(360-(idx+.5)*seg);
+ await pop('🎡 오늘의 행운 룰렛',`<div style="text-align:center"><div class="whWrap"><div class="whPin"></div><div id="whSpin" style="transition:transform 3.4s cubic-bezier(.15,.85,.25,1);display:inline-block">${wheelSVG()}</div></div><p id="whRes" class="mute" style="min-height:24px;font-weight:700">빙글빙글...</p></div>`,[{t:'확인',v:1}],el=>{beep('step');requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=el.querySelector('#whSpin');if(w)w.style.transform=`rotate(${rot}deg)`}));setTimeout(()=>{const r=el.querySelector('#whRes');if(!r)return;r.className='';r.innerHTML=prize===0?'아쉽게 꽝! 내일 또 도전해요 😆':prize==='t'?'<b style="color:#b0521c;font-size:20px">🎟️ 옷 뽑기권 당첨!</b><br><span class="mute">옷장이나 상점에서 럭키 뽑기에 써요</span>':`<b style="color:#1f8a4c;font-size:20px">🍓 ${prize}베리 당첨!</b>`;if(prize==='t'||prize>=5)confetti();beep(prize?'coin':'no')},3600)});render()}
+function spinFloatUpd(){const b=$('#spinFloat');if(!b)return;const on=canSpin()&&!view;b.classList.toggle('hide',!on);b.style.top=($('#svFloat')&&!$('#svFloat').classList.contains('hide'))?'calc(max(12px,env(safe-area-inset-top)) + 110px)':''}
+const chalBest=()=>{const m={};D.quiz.filter(z=>z.challenge&&z.date===today()).forEach(z=>{m[z.crew]=Math.max(m[z.crew]||0,+z.score||0)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function startChallenge(){const bank=quizBank();if(!bank.length)return;const q=bank[Math.floor(Math.random()*bank.length)];quizRun={mode:'chal',used:new Set([q.q]),qs:[Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>Math.random()-.5)})],i:0,ans:[]};renderQuiz()}
+function chalNext(){const bank=quizBank();let pool=bank.filter(q=>!quizRun.used.has(q.q));if(!pool.length){quizRun.used=new Set();pool=bank}const q=pool[Math.floor(Math.random()*pool.length)];quizRun.used.add(q.q);quizRun.qs.push(Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>Math.random()-.5)}));quizRun.i++;renderQuiz()}
 const QB_MAX=3,QB_N=5,qbBerry=()=>cfg.quizBonusBerry!=null?+cfg.quizBonusBerry:1;
 const bonusToday=()=>D.quiz.filter(z=>z.crew===me&&z.date===today()&&z.bonus).length;
 const bonusLeft=()=>Math.max(0,QB_MAX-bonusToday());
 function startExtra(mode){const bank=quizBank(),seen=new Set(D.quiz.filter(z=>z.crew===me&&z.date===today()).flatMap(z=>(z.items||[]).map(i=>String(i.q).replace(/^🆕 /,''))));let pool=bank.filter(q=>!seen.has(q.q));if(pool.length<QB_N)pool=bank.slice();const r=Math.random;const pick=pool.sort(()=>r()-.5).slice(0,Math.min(QB_N,pool.length));quizRun={mode,qs:pick.map(q=>Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>r()-.5)})),i:0,ans:[]};renderQuiz()}
 async function finishQuiz(){const sc=quizRun.qs.filter((q,i)=>quizRun.ans[i]===q.a).length,id='z'+ckey(me)+today();
  if(quizRun.mode==='bonus'&&bonusLeft()>0){const bid=id+'b'+(bonusToday()+1),amt=sc*qbBerry();await put('quiz',{id:bid,crew:me,date:today(),bonus:true,score:sc,n:quizRun.qs.length,items:quizRun.qs.map((q,i)=>({q:q.q,ok:quizRun.ans[i]===q.a})),ts:Date.now()});if(amt>0)await put('ledger',{id:'Q'+bid,crew:me,amt,reason:`보너스 퀴즈 ${sc}문제 정답`,ts:Date.now()});const n=quizRun.qs.length;quizRun=null;beep(sc?'coin':'no');renderQuiz();note('보너스 판 끝!',`${n}문제 중 ${sc}문제 정답${amt?` · ${amt}베리를 받았어요`:''}`);return}
+ if(quizRun.mode==='chal'){const st=quizRun.qs.filter((q,i)=>quizRun.ans[i]===q.a).length,cid=id+'c'+Date.now().toString(36);const prev=Math.max(0,...D.quiz.filter(z=>z.challenge&&z.crew===me&&z.date===today()).map(z=>+z.score||0));await put('quiz',{id:cid,crew:me,date:today(),challenge:true,score:st,n:quizRun.qs.length,ts:Date.now()});let msg=`${st}연속 정답!`+(st>prev&&prev>0?' 오늘 내 최고 기록 경신! 🎉':'');const tid='TC'+ckey(me)+today();if(st>=5&&!D.tix.some(t=>t.id===tid)){await addTix(me,1,'연속 정답 챌린지',tid);msg+='<br><b style="color:#b0521c">🎟️ 옷 뽑기권을 받았어요!</b>';confetti()}quizRun=null;beep(st?'coin':'no');renderQuiz();note('🔥 챌린지 끝!',msg);return}
  if(quizRun.mode==='prac'){const n=quizRun.qs.length;quizRun=null;beep(sc?'ok':'no');renderQuiz();note('연습 끝!',`${n}문제 중 ${sc}문제 맞혔어요. 한 번 더 해 볼까요?`);return}
  if(!quizDone(me)){await put('quiz',{id,crew:me,date:today(),score:sc,n:quizRun.qs.length,items:quizRun.qs.map((q,i)=>({q:q.q,ok:quizRun.ans[i]===q.a})),ts:Date.now()});if(sc>0)await put('ledger',{id:'Q'+id,crew:me,amt:sc*cfg.quizBerry,reason:`퀴즈 ${sc}문제 정답`,ts:Date.now()})}
  quizRun=null;beep(sc?'coin':'no');renderQuiz()}
@@ -1221,6 +1269,8 @@ document.addEventListener('click',async e=>{
  if(c('#zIn')){if(G3)G3.zoom(-1);return}
  if(c('#zOut')){if(G3)G3.zoom(1);return}
  if(c('#inBtn')){afterLogin=null;open('login');return}
+ if(c('[data-spin]')){openSpin();return}
+ if(c('[data-gacha]')){openGacha();return}
  if(x=c('[data-svgo]')){open('survey',x.dataset.svgo);return}
  if(c('[data-closet]')){openCloset();return}
  if(c('#admBtn')){open('admin');return}
@@ -1231,6 +1281,8 @@ document.addEventListener('click',async e=>{
  if(x=c('[data-qa]')){if(!quizRun||quizRun.ans[quizRun.i]!==undefined)return;quizRun.ans[quizRun.i]=x.dataset.qa;beep(x.dataset.qa===quizRun.qs[quizRun.i].a?'ok':'no');renderQuiz();return}
  if(c('#qzMore')){startExtra('bonus');return}
  if(c('#qzPrac')){startExtra('prac');return}
+ if(c('#qzChal')){startChallenge();return}
+ if(c('#qzNext')&&quizRun&&quizRun.mode==='chal'){const Q=quizRun.qs[quizRun.i];if(quizRun.ans[quizRun.i]===Q.a)chalNext();else finishQuiz();return}
  if(c('#qzNext')){if(quizRun.i<quizRun.qs.length-1){quizRun.i++;renderQuiz()}else finishQuiz();return}
  if(x=c('[data-buy]')){const it=D.items.find(i=>i.id===x.dataset.buy);if(it)buyItem(it,false);return}
  if(x=c('[data-boxbuy]')){const pool=D.items.filter(i=>i.type==='box'&&i.status==='listed'&&(+i.stock||0)>0&&String(i.price)===x.dataset.boxbuy),w=[];pool.forEach(i=>{for(let k=0;k<(+i.stock||1);k++)w.push(i)});if(w.length)buyItem(w[Math.floor(Math.random()*w.length)],true);return}
@@ -1501,7 +1553,11 @@ function init3D(){
   [-1,1].forEach(sd=>add(head,G.sph,HR,sd*.86,-.2,.2,.22,.45,.3));
   if(lk.hair==='long'){add(head,G.sph,HR,0,-.55,-.45,.98,.85,.55);[-1,1].forEach(sd=>add(head,G.sph,HR,sd*.82,-.7,.05,.26,.62,.32))}
   const hood=['bear','cat','rabbit'].includes(lk.hat);
-  if(['none','antler','crown','earmuff'].includes(lk.hat))add(head,G.half,HR,0,.2,-.03,1.045,.86,1.0);
+  if(['none','antler','crown','earmuff','flower','ribbon','star','halo'].includes(lk.hat))add(head,G.half,HR,0,.2,-.03,1.045,.86,1.0);
+  if(lk.hat==='flower'){const fx=.62,fy=.62,fz=.5;[0,1,2,3,4].forEach(i=>{const a=i/5*Math.PI*2;add(head,G.sph,M(0xff8fb1),fx+Math.cos(a)*.13,fy+Math.sin(a)*.13,fz,.1,.1,.07)});add(head,G.sph,MB(0xffd84a),fx,fy,fz+.04,.08,.08,.06)}
+  if(lk.hat==='ribbon'){const R=M(0xe5484d);add(head,G.sph,R,0,1.0,.15,.12,.12,.1);[-1,1].forEach(sd=>{const c=add(head,G.cone,R,sd*.25,1.0,.15,.16,.28,.12);c.rotation.z=sd*Math.PI/2})}
+  if(lk.hat==='star'){add(head,ARC,M(0x8a6ad8),0,.0,0,1.03,1.1,.6);const S=MB(0xffd84a);add(head,G.sph,S,0,1.22,0,.13,.13,.09);for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=add(head,G.cone,S,Math.sin(a)*.17,1.22+Math.cos(a)*.17,0,.09,.16,.06);c.rotation.z=-a}}
+  if(lk.hat==='halo'){add(head,G.tor,MB(0xffe066),0,1.55,0,.55,.55,.9).rotation.x=Math.PI/2}
   if(lk.hair==='bun'&&!hood&&lk.hat!=='beanie'&&lk.hat!=='santa'){add(head,G.sph,HR,0,1.0,-.28,.36,.34,.36)}
   if(lk.hat==='beanie'){add(head,G.half,hc,0,.22,0,1.05,.98,1.03);add(head,G.tor,hcd,0,.24,0,.98,.98,1.15).rotation.x=Math.PI/2;add(head,G.tor,W2,0,.62,0,.78,.78,.6).rotation.x=Math.PI/2;add(head,G.sph,W2,0,1.22,0,.3);add(head,G.sph,W2,.12,1.3,.12,.16)}
   else if(lk.hat==='santa'){const cn=add(head,G.cone,M(0xd8343c),0,.95,-.12,.98,1.3,.98);cn.rotation.x=-.32;add(head,G.tor,W2,0,.3,0,1.0,1.0,1.4).rotation.x=Math.PI/2;add(head,G.sph,W2,0,1.5,-.5,.24)}
@@ -1517,6 +1573,8 @@ function init3D(){
    add(head,G.sph,MB(0xffa8a0),sd*.58,-.32,.72,.17,.09,.05);
    if(lk.glasses){add(head,G.tor,MB(0x2a2a33),sd*.33,-.08,.93,.2,.2,.35)}});
   if(lk.glasses)add(head,G.box,MB(0x2a2a33),0,-.06,.97,.2,.035,.03);
+  if(lk.cape){const cp=add(body,G.box,M(0xd8343c),0,1.0,-.5,.95,1.05,.06);cp.rotation.x=.12;add(body,G.tor,M(0xb02a30),0,1.52,0,.42,.42,1).rotation.x=Math.PI/2}
+  if(lk.wings){[-1,1].forEach(sd=>{const w=add(body,G.sph,MB(0xffffff),sd*.48,1.45,-.55,.42,.6,.07);w.rotation.z=sd*.55;const w2=add(body,G.sph,MB(0xeaf4ff),sd*.62,1.15,-.58,.3,.4,.06);w2.rotation.z=sd*.8})}
   if(lk.hat!=='antler')add(head,G.sph,M(0xffd2b8),0,-.2,.94,.07,.06,.05);
   const mo=new T.Mesh(mouthG,MB(0x6a2a22));mo.position.set(0,-.36,.9);mo.rotation.z=Math.PI;head.add(mo);
   const hold=grp(body,0,1.3,.75);add(hold,G.cyl,M(0xc9563c),0,0,0,.28,.4,.28);add(hold,G.cyl,M(0x2f7a4a),0,.45,0,.03,.6,.03);add(hold,G.sph,M(0x3fbf7f),-.12,.7,0,.18,.1,.1);add(hold,G.sph,M(0x2f9a63),.12,.62,0,.16,.09,.09);hold.visible=false;
