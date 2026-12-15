@@ -530,7 +530,59 @@ const ownedOf=n=>((crewDoc(n)||{}).owned)||[];
 const lookNeeds=lk=>{const L=[];if(CL_PRICE('hat:'+lk.hat))L.push('hat:'+lk.hat);if(CL_PRICE('top:'+lk.top))L.push('top:'+lk.top);if(lk.glasses)L.push('acc:glasses');return L};
 const hatOf=n=>lookOf(n).topC;
 const todayCrew=()=>new Set(D.subs.filter(s=>s.date===today()&&s.status!=='no').map(s=>s.crew));
-function quizBank(){return quizBank0().concat(D.tquiz.filter(z=>!z.off).map(z=>({q:z.q,a:z.a,opts:z.opts&&z.opts.length?z.opts:['O','X'],ox:!(z.opts&&z.opts.length),e:z.e||'',by:z.by})))}
+/* ===== 날마다 새로 열리는 퀴즈 (날짜가 되면 문제 은행에 추가) ===== */
+const DAILYQ={
+'2026-12-15':`스티로폼 상자는 테이프와 운송장을 떼고 깨끗한 것만 분리배출한다 | O | | 음식물이 묻거나 색이 있는 스티로폼은 재활용이 어려워요.
+바다거북이 비닐봉지를 삼키는 까닭으로 알려진 것은? | 해파리로 착각해서 | 해파리로 착각해서;장난감인 줄 알아서;물을 깨끗하게 하려고;집을 지으려고 | 물속에 떠다니는 비닐이 거북의 먹이인 해파리처럼 보여요.
+쓰지 않는 전자제품의 플러그를 뽑으면 전기를 아낄 수 있다 | O | | 꽂혀만 있어도 새는 대기전력을 줄일 수 있어요.`,
+'2026-12-16':`다음 중 종이로 재활용하기 어려운 것은? | 비닐 코팅된 종이 | 비닐 코팅된 종이;신문지;종이 상자;공책 | 코팅된 종이는 종이와 비닐이 붙어 있어 재활용이 어려워요.
+텀블러를 쓰면 일회용 컵 쓰레기를 줄일 수 있다 | O | | 텀블러를 오래 쓸수록 효과가 커져요.
+지구 온난화의 가장 큰 원인으로 꼽히는 온실가스는? | 이산화탄소 | 이산화탄소;산소;질소;수소 | 석탄·석유 같은 화석연료를 태울 때 많이 나와요.`,
+'2026-12-17':`다 쓴 형광등은 일반쓰레기로 버린다 | X | | 수은이 들어 있어서 전용 수거함에 따로 버려요.
+바다에 버려진 그물에 물고기와 바다 생물이 계속 걸려 죽는 현상은? | 유령어업 | 유령어업;양식어업;원양어업;연안어업 | 아무도 쓰지 않는 그물이 계속 생물을 잡는다는 뜻이에요.
+장바구니를 쓰면 비닐봉지 쓰레기를 줄일 수 있다 | O | | 접는 장바구니를 가방에 넣어 두면 편해요.`,
+'2026-12-18':`다음 중 음식물 쓰레기가 아니라 일반쓰레기로 버려야 하는 것은? | 닭 뼈 | 닭 뼈;사과 껍질;남은 밥;배추 잎 | 동물 뼈, 조개껍데기, 달걀 껍데기는 일반쓰레기예요.
+김, 미역, 다시마처럼 바다에서 자라는 식물을 통틀어 무엇이라 할까요? | 해조류 | 해조류;어패류;갑각류;연체류 | 완도 바다에서 많이 길러요.
+겨울에 난방 온도를 1도 낮추면 에너지를 아낄 수 있다 | O | | 내복이나 조끼를 입으면 덜 추워요.`,
+'2026-12-19':`플라스틱은 바다에서 몇 달이면 완전히 사라진다 | X | | 잘게 부서질 뿐 수백 년 동안 남기도 해요.
+다음 중 신재생에너지가 아닌 것은? | 석탄 | 석탄;태양광;풍력;조력 | 석탄은 쓰면 없어지는 화석연료예요.
+반짝이가 붙거나 코팅된 선물 포장지는 종이류로 재활용이 잘 된다 | X | | 코팅·반짝이 포장지는 재활용이 어려워 일반쓰레기로 버려요.`,
+'2026-12-20':`북극 얼음이 녹으면 살 곳을 잃는 대표적인 동물은? | 북극곰 | 북극곰;펭귄;코알라;캥거루 | 펭귄은 북극이 아니라 남극 쪽에 살아요.
+엘리베이터 대신 계단을 이용하는 것도 에너지를 아끼는 방법이다 | O | | 건강에도 좋아요.
+음료 캔은 내용물을 비우고 캔류로 분리배출한다 | O | | 가능하면 납작하게 눌러서 버려요.`,
+'2026-12-21':`다음 중 갯벌이 하는 일이 아닌 것은? | 바닷물을 더 짜게 만든다 | 바닷물을 더 짜게 만든다;오염 물질을 걸러 준다;여러 생물의 집이 된다;탄소를 저장한다 | 오염 물질을 걸러 줘서 '바다의 콩팥'이라고도 불려요.
+쓰고 난 일회용 마스크는 일반쓰레기로 버린다 | O | | 귀걸이 끈을 잘라 버리면 동물이 걸리는 것을 막을 수 있어요.
+지구의 날은 몇 월 며칠일까요? | 4월 22일 | 4월 22일;6월 5일;3월 22일;5월 31일 | 3월 22일은 세계 물의 날, 6월 5일은 세계 환경의 날이에요.`,
+'2026-12-22':`다음 중 탄소를 가장 적게 내는 이동 방법은? | 걷기 | 걷기;자가용;택시;오토바이 | 가까운 거리는 걸어가 볼까요?
+휴대폰 충전이 끝나면 충전기를 콘센트에서 뽑는 것이 좋다 | O | | 충전기도 꽂혀 있으면 전기를 조금씩 써요.
+바닷속에 해조류가 숲처럼 자라 물고기의 집이 되는 곳을 무엇이라 할까요? | 바다숲 | 바다숲;산호섬;갯바위;모래톱 | 5월 10일은 바다숲을 가꾸자는 '바다식목일'이에요.`,
+'2026-12-23':`물건을 살 때 포장이 적은 제품을 고르는 것도 환경 실천이다 | O | | 쓰레기를 처음부터 덜 만드는 방법이에요.
+음식을 남기지 않으면 온실가스를 줄이는 데도 도움이 된다 | O | | 음식물 쓰레기를 처리할 때도 온실가스가 나와요.
+다음 중 종이류로 분리배출할 수 있는 것은? | 테이프를 뗀 택배 상자 | 테이프를 뗀 택배 상자;사용한 휴지;영수증;기름이 흠뻑 밴 종이 | 테이프와 송장은 떼고 펼쳐서 버려요.`,
+'2026-12-24':`크리스마스트리 전구에 타이머를 달아 밤늦게 꺼지게 하면 전기를 아낄 수 있다 | O | | 반짝이는 트리도, 지구도 함께 지켜요.
+지난해 받은 크리스마스카드를 다시 쓰는 방법으로 알맞은 것은? | 잘라서 선물 꼬리표로 쓴다 | 잘라서 선물 꼬리표로 쓴다;바다에 버린다;태운다;화단에 묻는다 | 예쁜 그림 부분을 오려 쓰면 새 꼬리표가 돼요.
+다음 중 선물 포장 쓰레기를 줄이는 방법이 아닌 것은? | 상자를 여러 겹으로 싼다 | 상자를 여러 겹으로 싼다;보자기로 싼다;헌 신문지로 싼다;리본만 묶어 준다 | 보자기는 몇 번이고 다시 쓸 수 있어요.`,
+'2026-12-25':`산타가 지구를 위해 할 수 있는 일로 가장 알맞은 것은? | 다시 쓸 수 있는 선물 주머니 쓰기 | 다시 쓸 수 있는 선물 주머니 쓰기;선물마다 비닐 포장하기;일회용 장식 많이 쓰기;썰매 불 켜 두기 | 메리 크리스마스! 🎄
+케이크 상자는 비닐 창과 테이프를 떼고 깨끗한 종이만 종이류로 버린다 | O | | 크림이 묻은 부분은 떼어서 일반쓰레기로 버려요.
+겨울철 실내 적정 온도로 알맞은 것은? | 18~20도 | 18~20도;25~27도;10~12도;30도 이상 | 내복을 입으면 몸이 느끼는 온도가 2도쯤 올라가요.`,
+'2026-12-26':`바닷가에서 가장 많이 주워지는 쓰레기 중 하나로, 필터에 플라스틱 성분이 들어 있는 것은? | 담배꽁초 | 담배꽁초;조개껍데기;나뭇가지;모래 | 필터는 잘 썩지 않아 바다를 오래 오염시켜요.
+비가 오면 길에 버린 쓰레기가 하수구를 따라 바다로 흘러갈 수 있다 | O | | 바다 쓰레기의 많은 양이 육지에서 와요.
+다음 중 일회용품 줄이기 실천이 아닌 것은? | 나무젓가락 매번 받기 | 나무젓가락 매번 받기;손수건 쓰기;다회용 컵 쓰기;장바구니 쓰기 | 배달 음식을 시킬 때 '수저 빼 주세요'를 눌러 봐요.`,
+'2026-12-27':`지구 평균 기온이 오르면 바닷물 높이(해수면)는 어떻게 될까요? | 높아진다 | 높아진다;낮아진다;변하지 않는다;사라진다 | 빙하가 녹고 바닷물이 따뜻해져 부피가 늘어나요.
+같은 물건을 오래 쓰고 고쳐 쓰는 것도 환경을 지키는 방법이다 | O | | 새로 만드는 데 드는 자원과 에너지를 아낄 수 있어요.
+다음 중 우리 바다에 사는 작은 돌고래로, 보호가 필요한 동물은? | 상괭이 | 상괭이;고등어;오징어;꽃게 | 상괭이는 그물에 걸려 다치는 일이 많아 보호하고 있어요.`,
+'2026-12-28':`안 쓰는 사진과 메일을 지우면 데이터 저장에 드는 전기를 줄이는 데 도움이 된다 | O | | 데이터센터는 컴퓨터를 돌리고 식히는 데 전기를 많이 써요.
+다음 중 업사이클링의 예로 알맞은 것은? | 페트병으로 화분 만들기 | 페트병으로 화분 만들기;페트병 새로 사기;페트병 태우기;페트병 땅에 묻기 | 버려질 물건에 쓸모를 더해 새 물건으로 만드는 거예요.
+에코호 챌린지에서 우리가 다 함께 키운 것은? | 크리스마스 트리 | 크리스마스 트리;해바라기;선인장;벚나무 | 2주 동안 모두의 실천이 트리를 키웠어요!`,
+'2026-12-29':`환경을 위한 실천은 혼자보다 함께할 때 더 큰 힘이 된다 | O | | 2주 동안 함께한 우리처럼요!
+바다 위에 플라스틱 쓰레기가 넓게 모여 떠다니는 곳으로 유명한 곳은? | 태평양 거대 쓰레기 지대 | 태평양 거대 쓰레기 지대;사하라 사막;에베레스트산;아마존강 | 해류를 따라 쓰레기가 한곳에 모여요.
+우리나라에서 버리는 쓰레기 양만큼 봉투값을 내는 제도는? | 쓰레기 종량제 | 쓰레기 종량제;분리수거 면제제;쓰레기 무료제;쓰레기 추첨제 | 1995년부터 전국에서 시작했어요.`};
+const parseQ=t=>String(t||'').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).map(a=>{const opts=(a[2]||'').split(';').map(s=>s.trim()).filter(Boolean);return {q:a[0],a:a[1],opts:opts.length?opts:['O','X'],ox:!opts.length,e:a[3]||''}});
+const dailyQ=d=>parseQ(DAILYQ[d]).map(q=>Object.assign(q,{day:d}));
+const dailyOpen=()=>Object.keys(DAILYQ).filter(d=>d<=today()).sort().flatMap(dailyQ);
+const todayNew=()=>dailyQ(today());
+const quizCount=()=>Math.min((+cfg.quizN||3)+todayNew().length,quizBank().length);
+function quizBank(){const seen=new Set();return quizBank0().concat(dailyOpen()).filter(q=>!seen.has(q.q)&&seen.add(q.q)).concat(D.tquiz.filter(z=>!z.off).map(z=>({q:z.q,a:z.a,opts:z.opts&&z.opts.length?z.opts:['O','X'],ox:!(z.opts&&z.opts.length),e:z.e||'',by:z.by})))}
 function quizBank0(){return String(cfg.quiz||'').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).map(a=>{const opts=(a[2]||'').split(';').map(s=>s.trim()).filter(Boolean);return {q:a[0],a:a[1],opts:opts.length?opts:['O','X'],ox:!opts.length,e:a[3]||''}})}
 const quizDone=n=>D.quiz.find(z=>z.id==='z'+ckey(n)+today());
 const didToday=n=>D.subs.some(s=>s.crew===n&&s.date===today()&&s.status!=='no');
@@ -785,7 +837,7 @@ function placeData(n){
  if(n.id==='deck')return {ic:ICO.deck,t:'트리 광장',d:`${st+1}단계 · ${cfg.stages[st].n} · 장식 ${ok}개`,a:[['트리와 선물 상자 보기','deck','다음 선물까지 확인'],['오늘의 질문 보기','quest|m7','생각 나누기 미션']]};
  if(n.id==='nursery'){const pd=me&&plantedToday(me);return {ic:ICO.nursery,t:'묘목장',d:!me?'선원 확인을 하면 묘목을 받을 수 있어요.':carry?`${KINDS[carry]} 묘목을 들고 있어요. 빈터로 가서 심어요!`:pd?'오늘은 이미 나무를 심었어요. 내일 또 와요!':didToday(me)?'오늘 실천했으니 묘목 1그루를 받을 수 있어요.':'오늘 미션을 인증하면 묘목을 받을 수 있어요.',a:canSapling()?[['동백나무 묘목 받기','get|camellia','완도의 꽃'],['전나무 묘목 받기','get|fir','크리스마스 나무'],['소나무 묘목 받기','get|pine','사계절 푸른 나무']]:(!me?[['선원 확인하기','login','']]:(!didToday(me)&&!pd?[['미션 하러 가기','quest','인증하면 묘목']]:[])),extra:`<p style="margin:10px 0 0;font-size:13px">지금까지 섬에 심은 나무 <b>${D.plants.length}그루</b></p>`}}
  if(n.id==='quest'){const done=me&&D.subs.some(s=>s.crew===me&&s.date===today()),st=stars();return {ic:ICO.quest,t:'미션 게시판',d:done?'오늘도 인증했어요! 다른 미션도 할 수 있어요.':'실천을 인증하면 베리와 트리 장식을 받아요.',extra:`<div class="poster"><span class="tag wait">오늘의 주민</span>${st.length?`<div class="stars">${st.map(x=>`<span>${face(hatOf(x.n),40)}<b>${h(disp(x.n))}</b></span>`).join('')}</div><small>오늘 미션·퀴즈·나무 심기를 가장 열심히 한 선원이에요!</small>`:'<small>아직 비어 있어요. 오늘 첫 번째 주민이 되어 볼까요?</small>'}</div>`,a:[['오늘의 미션 인증하기','quest',`미션 ${cfg.missions.length}개${activeReqs().length?` · 선생님 의뢰 ${activeReqs().length}개`:''}`],['생각 나누기','quest|m7','오늘의 질문'],['환경 글 읽기','quest|m5','오늘의 읽을거리']]}}
- if(n.id==='quiz'){const z=me&&quizDone(me);return {ic:ICO.quiz,t:'퀴즈 등대',d:z?`오늘 퀴즈 완료 · ${z.score}/${z.n} 정답`:`하루 ${cfg.quizN}문제 · 맞히면 문제당 ${cfg.quizBerry}베리`,a:[[z?'오늘 결과 보기':'환경 퀴즈 풀기','quiz',z?'':'바로 베리 지급']]}}
+ if(n.id==='quiz'){const z=me&&quizDone(me);return {ic:ICO.quiz,t:'퀴즈 등대',d:z?`오늘 퀴즈 완료 · ${z.score}/${z.n} 정답`:`오늘 ${quizCount()}문제(새 문제 ${todayNew().length}개) · 맞히면 문제당 ${cfg.quizBerry}베리`,a:[[z?'오늘 결과 보기':'환경 퀴즈 풀기','quiz',z?'':'바로 베리 지급']]}}
  if(n.id==='cabin')return {ic:ICO.cabin,t:'베리 은행',d:me?`${me}의 베리 ${fmt(bal(me))}`:'선원 확인을 하면 지갑을 볼 수 있어요.',a:[['내 지갑·베리 내역','cabin',''],['아나바다 물품 맡기기','cabin|reg','상점에 올리기'],['은행장·선장 창구','admin','승인과 관리']]};
  if(n.id==='market'){const L=D.items.filter(i=>i.status==='listed'&&(+i.stock||0)>0),bx=L.filter(i=>i.type==='box').length;return {ic:ICO.market,t:'난파선 상점',d:`물건 ${L.length-bx}종 · 랜덤박스 ${bx}개`,a:[['상점 구경하기','market',''],['랜덤박스 사기','market|box','베리로 사서 바로 열기']]}}
  return null}
@@ -908,9 +960,9 @@ function renderQuest(){
 }
 function renderQuiz(){
  const el=$('#v-quiz'),done=quizDone(me);
- if(done&&!quizRun){el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 퀴즈를 마쳤어요!</div><p class="mute" style="margin:0 0 6px">${done.score}/${done.n}문제 정답 · ${coin(done.score*cfg.quizBerry)} 베리를 받았어요</p><p class="mute">내일 새 문제가 등대에 올라와요.</p></div>`;return}
+ if(done&&!quizRun){el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 퀴즈를 마쳤어요!</div><p class="mute" style="margin:0 0 6px">${done.score}/${done.n}문제 정답 · ${coin(done.score*cfg.quizBerry)} 베리를 받았어요</p>${(()=>{const b=bonusLeft();return b>0?`<div class="card" style="margin:14px 0 0;background:#fff7e6;border:2px solid #f2cf5b"><b>🎯 보너스 판</b><p class="mute" style="margin:4px 0 8px">${QB_N}문제 · 맞히면 문제당 ${coin(qbBerry())} 베리 · 오늘 ${b}번 남음</p><button class="btn gold" id="qzMore">한 판 더 풀기</button></div>`:`<div class="card" style="margin:14px 0 0"><b>📚 연습 모드</b><p class="mute" style="margin:4px 0 8px">오늘 보너스 판을 다 풀었어요. 베리는 없지만 문제는 계속 풀 수 있어요!</p><button class="btn" id="qzPrac">연습 문제 풀기</button></div>`})()}<p class="mute" style="margin-top:12px">내일은 새 문제 ${dailyQ(ymd(new Date(Date.now()+864e5))).length}개가 등대에 올라와요.</p></div>`;return}
  if(!quizRun){const bank=quizBank();if(!bank.length){el.innerHTML='<div class="empty">아직 퀴즈가 없어요.</div>';return}
-  el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 환경 퀴즈 ${Math.min(cfg.quizN,bank.length)}문제</div><p class="mute">한 문제 맞힐 때마다 ${coin(cfg.quizBerry)} 베리가 바로 들어와요. 하루에 한 번만 풀 수 있어요.</p><button class="btn green" id="qzStart" style="margin-top:8px">퀴즈 시작</button></div>`;return}
+  el.innerHTML=`<div class="qz"><div style="width:90px;margin:auto">${ICO.quiz}</div><div class="qq">오늘의 환경 퀴즈 ${quizCount()}문제</div>${todayNew().length?`<p style="margin:4px 0;font-weight:700;color:#b0521c">🆕 오늘 새로 열린 문제 ${todayNew().length}개 포함!</p>`:''}<p class="mute">한 문제 맞힐 때마다 ${coin(cfg.quizBerry)} 베리가 바로 들어와요. 다 풀면 보너스 판(하루 ${QB_MAX}번)과 연습 모드도 열려요!</p><button class="btn green" id="qzStart" style="margin-top:8px">퀴즈 시작</button></div>`;return}
  const Q=quizRun.qs[quizRun.i],ans=quizRun.ans[quizRun.i];
  el.innerHTML=`<div class="qz"><div class="qdots">${quizRun.qs.map((_,i)=>`<i class="${i<=quizRun.i?'on':''}"></i>`).join('')}</div><div class="qq">${h(Q.q)}</div><div class="opts ${Q.ox?'ox':''}">${Q.opts.map(o=>`<button data-qa="${h(o)}" ${ans!==undefined?'disabled':''} class="${ans!==undefined?(o===Q.a?'right':o===ans?'wrong':''):''}">${h(o)}</button>`).join('')}</div>${ans!==undefined?`<p style="margin:16px 0 0;font-size:17px"><b style="color:${ans===Q.a?'var(--green)':'var(--red)'}">${ans===Q.a?'정답!':'아쉬워요!'}</b> ${ans===Q.a?'':`정답은 <b>${h(Q.a)}</b>. `}${h(Q.e)}</p><button class="btn" id="qzNext" style="margin-top:14px">${quizRun.i<quizRun.qs.length-1?'다음 문제':'결과 보기'}</button>`:''}</div>`;
 }
@@ -982,8 +1034,14 @@ async function sendQuest(){
 }
 
 /* ---------- quiz ---------- */
-function startQuiz(){const bank=quizBank(),r=(()=>{let s=hash(me+today())||1;return()=>(s=(s*16807)%2147483647)/2147483647})();const idx=bank.map((_,i)=>i).sort(()=>r()-.5).slice(0,Math.min(cfg.quizN,bank.length));quizRun={qs:idx.map(i=>{const q=bank[i];return Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>r()-.5)})}),i:0,ans:[]};renderQuiz()}
+function startQuiz(){const bank=quizBank(),r=(()=>{let s=hash(me+today())||1;return()=>(s=(s*16807)%2147483647)/2147483647})();const nq=new Set(todayNew().map(q=>q.q));const fresh=bank.map((_,i)=>i).filter(i=>nq.has(bank[i].q));const idx=fresh.concat(bank.map((_,i)=>i).filter(i=>!nq.has(bank[i].q)).sort(()=>r()-.5).slice(0,Math.max(0,Math.min(+cfg.quizN||3,bank.length-fresh.length))));quizRun={qs:idx.map(i=>{const q=bank[i];return Object.assign({},q,{q:(nq.has(q.q)?'🆕 ':'')+q.q,opts:q.ox?q.opts:[...q.opts].sort(()=>r()-.5)})}),i:0,ans:[]};renderQuiz()}
+const QB_MAX=3,QB_N=5,qbBerry=()=>cfg.quizBonusBerry!=null?+cfg.quizBonusBerry:1;
+const bonusToday=()=>D.quiz.filter(z=>z.crew===me&&z.date===today()&&z.bonus).length;
+const bonusLeft=()=>Math.max(0,QB_MAX-bonusToday());
+function startExtra(mode){const bank=quizBank(),seen=new Set(D.quiz.filter(z=>z.crew===me&&z.date===today()).flatMap(z=>(z.items||[]).map(i=>String(i.q).replace(/^🆕 /,''))));let pool=bank.filter(q=>!seen.has(q.q));if(pool.length<QB_N)pool=bank.slice();const r=Math.random;const pick=pool.sort(()=>r()-.5).slice(0,Math.min(QB_N,pool.length));quizRun={mode,qs:pick.map(q=>Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>r()-.5)})),i:0,ans:[]};renderQuiz()}
 async function finishQuiz(){const sc=quizRun.qs.filter((q,i)=>quizRun.ans[i]===q.a).length,id='z'+ckey(me)+today();
+ if(quizRun.mode==='bonus'&&bonusLeft()>0){const bid=id+'b'+(bonusToday()+1),amt=sc*qbBerry();await put('quiz',{id:bid,crew:me,date:today(),bonus:true,score:sc,n:quizRun.qs.length,items:quizRun.qs.map((q,i)=>({q:q.q,ok:quizRun.ans[i]===q.a})),ts:Date.now()});if(amt>0)await put('ledger',{id:'Q'+bid,crew:me,amt,reason:`보너스 퀴즈 ${sc}문제 정답`,ts:Date.now()});const n=quizRun.qs.length;quizRun=null;beep(sc?'coin':'no');renderQuiz();note('보너스 판 끝!',`${n}문제 중 ${sc}문제 정답${amt?` · ${amt}베리를 받았어요`:''}`);return}
+ if(quizRun.mode==='prac'){const n=quizRun.qs.length;quizRun=null;beep(sc?'ok':'no');renderQuiz();note('연습 끝!',`${n}문제 중 ${sc}문제 맞혔어요. 한 번 더 해 볼까요?`);return}
  if(!quizDone(me)){await put('quiz',{id,crew:me,date:today(),score:sc,n:quizRun.qs.length,items:quizRun.qs.map((q,i)=>({q:q.q,ok:quizRun.ans[i]===q.a})),ts:Date.now()});if(sc>0)await put('ledger',{id:'Q'+id,crew:me,amt:sc*cfg.quizBerry,reason:`퀴즈 ${sc}문제 정답`,ts:Date.now()})}
  quizRun=null;beep(sc?'coin':'no');renderQuiz()}
 
@@ -1075,7 +1133,7 @@ function renderAdmin(){
   const dn=dayNum(),dayOf=(len,i)=>{for(let k=0;k<len;k++){const d=new Date((dn+k)*864e5);if((((dn+k)%len)+len)%len===i)return k===0?'오늘':ymd(new Date(pday(today()).getTime()+k*864e5)).slice(5).replace('-','/')}return ''};
   P.innerHTML=`<p class="hint" style="margin:0 0 14px">학생들에게 나가는 내용이에요. 고치려면 설정 탭에서 바꿔요.</p>
   <div class="card" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:8px">환경 읽을거리 ${R.length}편 <span class="mute" style="font-size:13px;font-weight:500">· '환경 글·지식 읽기' 미션에 날마다 한 편</span></h3>${R.map((r,i)=>`<details ${rt&&r.t===rt.t?'open':''} style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700">${r===rt||(rt&&r.t===rt.t)?'<span class="tag wait">오늘</span> ':`<span class="tag">${dayOf(R.length,i)}</span> `}${h(r.t)}</summary><p style="margin:8px 0 0;line-height:1.7">${h(r.b)}</p></details>`).join('')||'<p class="mute">읽을거리가 없어요.</p>'}</div>
-  <div class="card" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:8px">퀴즈 문제 은행 ${Q.length}문제 <span class="mute" style="font-size:13px;font-weight:500">· 학생마다 하루 ${h(cfg.quizN)}문제가 섞여 나가요</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>문제</th><th>정답</th><th>해설</th><th>정답률</th></tr></thead><tbody>${Q.map((q,i)=>{const st=stat[q.q];return `<tr><td class="n">${i+1}</td><td>${h(q.q)}${q.ox?' <span class="tag">OX</span>':`<div class="mute" style="font-size:13px">${h(q.opts.join(' / '))}</div>`}</td><td><b>${h(q.a)}</b></td><td class="mute" style="font-size:14px">${h(q.e)}</td><td class="n">${st?Math.round(st[0]/st[1]*100)+'% ('+st[1]+'명)':'-'}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:8px">퀴즈 문제 은행 ${Q.length}문제 <span class="mute" style="font-size:13px;font-weight:500">· 학생마다 하루 ${h(cfg.quizN)}문제 + 그날 새로 열리는 문제 ${todayNew().length}개 (12/15~12/29 매일 3개씩, 모두 ${Object.values(DAILYQ).reduce((a,t)=>a+parseQ(t).length,0)}문제)</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>문제</th><th>정답</th><th>해설</th><th>정답률</th></tr></thead><tbody>${Q.map((q,i)=>{const st=stat[q.q];return `<tr><td class="n">${i+1}</td><td>${h(q.q)}${q.ox?' <span class="tag">OX</span>':`<div class="mute" style="font-size:13px">${h(q.opts.join(' / '))}</div>`}</td><td><b>${h(q.a)}</b></td><td class="mute" style="font-size:14px">${h(q.e)}</td><td class="n">${st?Math.round(st[0]/st[1]*100)+'% ('+st[1]+'명)':'-'}</td></tr>`}).join('')}</tbody></table></div></div>
   <div class="card" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:8px">선생님이 낸 퀴즈 ${D.tquiz.length}문제</h3><ul class="list">${D.tquiz.map(z=>`<li><span>${h(z.q)} <b>(${h(z.a)})</b></span><span class="mute" style="font-size:13px">${h(disp(z.by))} 선생님</span><span class="r"><button class="ghost" data-tzoff="${h(z.id)}" style="min-height:32px;font-size:13px">${z.off?'다시 쓰기':'빼기'}</button></span></li>`).join('')||'<li class="mute">아직 없어요.</li>'}</ul></div>
   <div class="card" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:8px">선생님 의뢰</h3><ul class="list">${D.reqs.map(r=>`<li><span>${h(r.title)}</span><span class="mute" style="font-size:13px">${h(disp(r.by))} 선생님 · ${h(r.berry)}베리</span><span class="tag ${r.active?'ok':''}">${r.active?'게시 중':'마감'}</span><span class="r">${r.active?`<button class="ghost" data-rqoff="${h(r.id)}" style="min-height:32px;font-size:13px">마감</button>`:''}</span></li>`).join('')||'<li class="mute">아직 없어요.</li>'}</ul></div>
   <div class="card"><h3 style="font-size:17px;margin-bottom:8px">오늘의 질문 ${Qs.length}개 <span class="mute" style="font-size:13px;font-weight:500">· '생각 나누기' 미션에 날마다 하나</span></h3><ul class="list">${Qs.map((q,i)=>`<li>${q===qt?'<span class="tag wait">오늘</span>':`<span class="tag">${dayOf(Qs.length,i)}</span>`}<span>${h(q)}</span><span class="r mute" style="font-size:13px">답 ${D.subs.filter(s=>s.question===q).length}개</span></li>`).join('')}</ul></div>`;
@@ -1171,6 +1229,8 @@ document.addEventListener('click',async e=>{
  if(x=c('[data-mis]')){if(x.disabled)return;qs.mis=x.dataset.mis;$('#qMsg').innerHTML='';renderQuest();$('#evWrap').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(c('#qzStart')){startQuiz();return}
  if(x=c('[data-qa]')){if(!quizRun||quizRun.ans[quizRun.i]!==undefined)return;quizRun.ans[quizRun.i]=x.dataset.qa;beep(x.dataset.qa===quizRun.qs[quizRun.i].a?'ok':'no');renderQuiz();return}
+ if(c('#qzMore')){startExtra('bonus');return}
+ if(c('#qzPrac')){startExtra('prac');return}
  if(c('#qzNext')){if(quizRun.i<quizRun.qs.length-1){quizRun.i++;renderQuiz()}else finishQuiz();return}
  if(x=c('[data-buy]')){const it=D.items.find(i=>i.id===x.dataset.buy);if(it)buyItem(it,false);return}
  if(x=c('[data-boxbuy]')){const pool=D.items.filter(i=>i.type==='box'&&i.status==='listed'&&(+i.stock||0)>0&&String(i.price)===x.dataset.boxbuy),w=[];pool.forEach(i=>{for(let k=0;k<(+i.stock||1);k++)w.push(i)});if(w.length)buyItem(w[Math.floor(Math.random()*w.length)],true);return}
