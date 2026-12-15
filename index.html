@@ -139,6 +139,7 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 .phBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.phBtns label{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;background:#f2f6f8;border:2px solid #dbe6ec}
 #drop.over{outline:3px dashed #2f7fd6;outline-offset:-6px}
 .lab.nm.buff{background:#fff1e0;color:#b4500f;box-shadow:0 0 0 2px #ffb46b,0 4px 10px rgba(255,140,40,.35)}
+.item.soldout .ph img,.item.soldout .ph svg{filter:grayscale(1);opacity:.55}.item.soldout{opacity:.85}.item .ph{position:relative}.soldTag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#e5484d;color:#fff;font-weight:900;font-size:18px;padding:4px 14px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .svstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.svstat div{background:#f5f9fb;border-radius:14px;padding:12px;text-align:center}.svstat b{display:block;font-size:22px}
 .up{color:#1f8a4c;font-weight:800}.dn{color:#c2412d;font-weight:800}
 
@@ -916,11 +917,12 @@ function renderQuiz(){
 function renderMarket(){
  $$('#mFilter button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===mFilter));
  const L=D.items.filter(i=>i.status==='listed'&&(+i.stock||0)>0);
- const normal=L.filter(i=>i.type!=='box').filter(i=>mFilter==='all'||(mFilter==='captain'&&i.seller==='선장')||(mFilter==='crew'&&i.seller!=='선장'));
+ const soldOut=i=>i.status==='sold'||(i.status==='listed'&&(+i.stock||0)<=0);
+ const normal=[...L,...D.items.filter(i=>soldOut(i)&&i.type!=='box'&&(i.seller==='선장'||i.donate))].filter(i=>i.type!=='box').filter(i=>mFilter==='all'||(mFilter==='captain'&&i.seller==='선장')||(mFilter==='crew'&&i.seller!=='선장'));
  const boxes={};L.filter(i=>i.type==='box').forEach(i=>{(boxes[i.price]=boxes[i.price]||[]).push(i)});
  let html='';
  if(mFilter==='all'||mFilter==='box')html+=Object.keys(boxes).sort((a,b)=>a-b).map(p=>{const n=boxes[p].reduce((a,i)=>a+(+i.stock||1),0);return `<div class="item box"><div class="ph">${BOXART}</div><div class="bd"><h3>랜덤박스</h3><p>베리로 사면 바로 열려요. 무엇이 나올지 몰라요. 내 물건이 나올 수도 있어요! · ${n}개 남음</p><div class="ft">${coin(p)}<button class="btn" data-boxbuy="${h(p)}">사기</button></div></div></div>`}).join('');
- if(mFilter!=='box')html+=normal.map(i=>`<div class="item"><div class="ph">${i.photo?`<img src="${imgSrc(i.photo)}" alt="">`:NOIMG}</div><div class="bd"><span class="tag">${i.seller==='선장'?'선장의 물건':i.donate?'선생님 기부':'아나바다'}</span><h3>${h(i.name)}</h3><p>${h(i.desc||'')}${(+i.stock||1)>1?` · ${h(i.stock)}개 남음`:''}${limLabel(i)?` <span class="tag wait">${limLabel(i)}</span>`:''}</p><div class="ft">${coin(i.price)}${me&&limHit(i,me)?`<button class="ghost" disabled style="font-size:13px">${i.limDay?'오늘 샀어요':'이미 샀어요'}</button>`:`<button class="btn" data-buy="${h(i.id)}">사기</button>`}</div></div></div>`).join('');
+ if(mFilter!=='box')html+=normal.sort((a,b)=>soldOut(a)-soldOut(b)).map(i=>soldOut(i)?`<div class="item soldout"><div class="ph">${i.photo?`<img src="${imgSrc(i.photo)}" alt="">`:NOIMG}<span class="soldTag">품절</span></div><div class="bd"><span class="tag">${i.seller==='선장'?'선장의 물건':'선생님 기부'}</span><h3>${h(i.name)}</h3><p>${h(i.desc||'')}</p><div class="ft">${coin(i.price)}<button class="ghost" disabled style="font-size:13px">품절</button></div></div></div>`:`<div class="item"><div class="ph">${i.photo?`<img src="${imgSrc(i.photo)}" alt="">`:NOIMG}</div><div class="bd"><span class="tag">${i.seller==='선장'?'선장의 물건':i.donate?'선생님 기부':'아나바다'}</span><h3>${h(i.name)}</h3><p>${h(i.desc||'')}${(+i.stock||1)>1?` · ${h(i.stock)}개 남음`:''}${limLabel(i)?` <span class="tag wait">${limLabel(i)}</span>`:''}</p><div class="ft">${coin(i.price)}${me&&limHit(i,me)?`<button class="ghost" disabled style="font-size:13px">${i.limDay?'오늘 샀어요':'이미 샀어요'}</button>`:`<button class="btn" data-buy="${h(i.id)}">사기</button>`}</div></div></div>`).join('');
  $('#shop').innerHTML=html||'<div class="empty" style="grid-column:1/-1">아직 올라온 물건이 없어요. 곧 선장이 물건을 실어 올 거예요!</div>';
 }
 let tTab='req',tKey='';
