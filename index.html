@@ -150,6 +150,8 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 #spinFloat{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 64px);background:linear-gradient(90deg,#ffe2f0,#e8ddff);border:2px solid #b39cff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:#4b2fa6;box-shadow:0 4px 12px rgba(90,60,180,.25);animation:svPulse 1.8s ease-in-out infinite;min-height:0}
 .streak{font-size:22px;font-weight:900;color:#e5484d;margin-bottom:10px}
 @media (max-width:460px){#prog{display:none}}
+.roomBox{background:linear-gradient(#fff8ee,#f3e7d6);border-radius:20px;padding:6px}#roomCv{width:100%;height:300px;display:block}
+.furn{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.furn button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid #e3ebef;min-height:0;color:var(--ink)}.furn button b{font-size:14px}.furn button small{font-size:12px;color:#b0521c;font-weight:700}.furn button.on{border-color:#2f9a63;background:#eef8f0}.furn button.on small{color:#2f9a63}.furn button.lock{opacity:.6}.furn button.lock small{color:var(--mute)}
 .gmCard{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.gmIc{font-size:44px;line-height:1}
 .gmTop{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin-bottom:10px}.gmTop b{font-size:20px}.gmCombo{color:#e5484d;font-weight:900}
 .sortStage{position:relative;height:190px;display:grid;place-items:center;background:linear-gradient(#eaf6fb,#fff);border-radius:20px;margin-bottom:12px;overflow:hidden}
@@ -343,7 +345,7 @@ legend{font-weight:800;font-size:16px;padding:0 6px}
    <div id="tPanel"></div>
    <div class="grid2">
     <div style="display:grid;gap:16px;align-content:start">
-     <div class="card" style="text-align:center"><div class="mute" id="wName"></div><button class="ghost" id="nickBtn" style="min-height:34px;font-size:13px;margin-top:6px">닉네임 바꾸기</button> <button class="ghost" data-closet style="min-height:34px;font-size:13px;margin-top:6px">옷장 열기</button> <button class="ghost" data-house style="min-height:34px;font-size:13px;margin-top:6px">🏠 집 키우기</button> <button class="ghost" data-open="book" style="min-height:34px;font-size:13px;margin-top:6px">📖 장식 도감</button><div class="big" id="wBal" style="margin:8px 0">0</div><div class="mute">베리</div></div>
+     <div class="card" style="text-align:center"><div class="mute" id="wName"></div><button class="ghost" id="nickBtn" style="min-height:34px;font-size:13px;margin-top:6px">닉네임 바꾸기</button> <button class="ghost" data-closet style="min-height:34px;font-size:13px;margin-top:6px">옷장 열기</button> <button class="ghost" data-myroom style="min-height:34px;font-size:13px;margin-top:6px">🛋️ 집 안 꾸미기</button> <button class="ghost" data-house style="min-height:34px;font-size:13px;margin-top:6px">🏠 집 키우기</button> <button class="ghost" data-open="book" style="min-height:34px;font-size:13px;margin-top:6px">📖 장식 도감</button><div class="big" id="wBal" style="margin:8px 0">0</div><div class="mute">베리</div></div>
      <div class="card"><h3 style="font-size:17px;margin-bottom:6px">내 인증</h3><ul class="list" id="mySubs"></ul></div>
      <div class="card"><h3 style="font-size:17px;margin-bottom:6px">받은 쪽지</h3><ul class="list" id="myMsgs"></ul></div>
      <div class="card"><h3 style="font-size:17px;margin-bottom:6px">산 물건</h3><ul class="list" id="myOrders"></ul></div>
@@ -365,6 +367,7 @@ legend{font-weight:800;font-size:16px;padding:0 6px}
   <section id="v-book" class="v"></section>
   <section id="v-survey" class="v"></section>
   <section id="v-game" class="v"></section>
+  <section id="v-room" class="v"></section>
   <section id="v-admin" class="v">
    <div id="admLock" class="grid2" style="max-width:880px"><div class="card"><h3 style="font-size:17px;margin-bottom:10px">선생님(관리자)</h3><div class="frm"><div><label for="admEm">이메일</label><input id="admEm" type="email" autocomplete="username"></div><div><label for="admPw">비밀번호</label><input id="admPw" type="password" autocomplete="current-password"></div><button class="btn" id="admLogin">로그인</button><p class="hint" style="margin:0" id="admLead2">Supabase에 만든 관리자 계정으로 들어와요.</p></div></div><div class="card"><h3 style="font-size:17px;margin-bottom:10px">은행장</h3><div class="frm"><div><label for="admPin">은행장 번호</label><input id="admPin" type="password" inputmode="numeric" autocomplete="off"></div><button class="btn gold" id="admIn">들어가기</button><p class="hint" style="margin:0" id="admLead">처음 번호는 1111이에요. 선생님이 설정에서 꼭 바꿔 주세요.</p></div></div></div>
    <div id="admBody" class="hide"><div id="admTabs" role="tablist"></div><div id="admPane"></div></div>
@@ -721,9 +724,33 @@ function startBeach(){gmStop();const S=$('#v-game');let left=30,score=0,missed=0
  B.addEventListener('pointerdown',ev=>{const e=ev.target.closest('.bt');if(!e||!gm||e.classList.contains('got'))return;if(e.dataset.life){hurt++;score=Math.max(0,score-2);beep('no');e.classList.add('ouch');e.textContent='💦';setTimeout(()=>e.remove(),400)}else{score++;beep('ok');e.classList.add('got');setTimeout(()=>e.remove(),250)}$('#gmS').textContent=score});
  gm={g:'beach',timers:[],t:setInterval(()=>{if(view!=='game'){gmStop();return}left--;const t=$('#gmT');if(t)t.textContent=left;if(left<=0){clearInterval(gm.t);clearInterval(gm.t2);B.querySelectorAll('.bt').forEach(x=>x.remove());gmEnd('beach',score,`<br>주운 쓰레기 ${score+hurt*2}개 · <b>놓친 쓰레기 ${missed}개가 바다로 흘러갔어요</b>${hurt?`<br>바다 생물을 ${hurt}번 건드렸어요 (−${hurt*2}점)`:''}`)}},1000)};
  gm.t2=setInterval(()=>{spawn();if(left<10&&Math.random()<.5)spawn()},780);spawn()}
-const NEWS_V='news_v2';
+const NEWS_V='news_v3';
 async function newsPop(){if(!me||view||!$('#pop').classList.contains('hide'))return;try{if(localStorage.getItem('eco_'+NEWS_V))return;localStorage.setItem('eco_'+NEWS_V,'1')}catch(e){return}
- const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐾 <b>펫</b> — 강아지·고양이·펭귄·바다거북·물범이 나를 따라다녀요 <span class="mute">(옷장)</span></p><p>💼 <b>직업</b> — 미션을 하면 '바다 지킴이' 같은 직업 배지가 열려요 <span class="mute">(옷장)</span></p><p>🏠 <b>집 키우기</b> — 베리로 우리 집을 반짝이 집, 눈꽃 대저택으로! <span class="mute">(수첩)</span></p><p>🎮 <b>게임</b> — 분리수거 대작전, 바닷가 쓰레기 줍기 <span class="mute">(아래 메뉴)</span></p><p>🎡 <b>행운 룰렛</b> · 🎰 <b>럭키 옷 뽑기</b> — 미션이나 퀴즈를 하면 열려요</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🎮 게임 하러 가기',v:2},{t:'🐾 펫 보러 가기',v:1}]);if(v===1)openCloset();else if(v===2)open('game')}
+ const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐾 <b>펫</b> — 강아지·고양이·펭귄·바다거북·물범이 나를 따라다녀요 <span class="mute">(옷장)</span></p><p>💼 <b>직업</b> — 미션을 하면 '바다 지킴이' 같은 직업 배지가 열려요 <span class="mute">(옷장)</span></p><p>🛋️ <b>집 안 꾸미기</b> — 우리 집에 들어가서 가구를 사고, 친구 집에 놀러 가요 <span class="mute">(우리 집 앞)</span></p><p>🏠 <b>집 키우기</b> — 베리로 우리 집을 반짝이 집, 눈꽃 대저택으로! <span class="mute">(수첩)</span></p><p>🎮 <b>게임</b> — 분리수거 대작전, 바닷가 쓰레기 줍기 <span class="mute">(아래 메뉴)</span></p><p>🎡 <b>행운 룰렛</b> · 🎰 <b>럭키 옷 뽑기</b> — 미션이나 퀴즈를 하면 열려요</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🎮 게임 하러 가기',v:2},{t:'🐾 펫 보러 가기',v:1}]);if(v===1)openCloset();else if(v===2)open('game')}
+/* ===== 집 안 꾸미기 ===== */
+const FURN=[['bed','포근한 침대',0,null],['rug','크리스마스 러그',15,null],['table','원목 티 테이블',20,null],['sofa','푹신 소파',30,null],['frame','바다 그림 액자',10,null],['fire','따뜻한 벽난로',40,null],['xtree','방 안 트리',35,null],['aquarium','완도 바다 어항',45,null],
+ ['plant','🪴 페트병 화분',10,[['m12'],1,'업사이클링']],['lamp','💡 태양광 램프',20,[['m10'],1,'에너지 절약']],['recycle','♻️ 분리수거함',15,[['m9'],1,'분리배출']],['shelf','📚 환경 책장',25,[['m5','m7','m8'],1,'글 읽기·생각 나누기']]];
+const WALLS=['#f4e6d4','#e3f1f8','#fde2e4','#e6f4e1','#ece4f7','#fff3c4'],FLOORS=['#c99a6b','#a8774a','#e2c49b','#8f99a3'];
+const roomOf=n=>{const c=crewDoc(n)||{},r=c.room||{};return {items:Array.isArray(r.items)?r.items:['bed'],wall:r.wall||WALLS[0],floor:r.floor||FLOORS[0]}};
+const furnLocked=(n,f)=>f[3]&&D.subs.filter(s=>s.crew===n&&s.status==='ok'&&f[3][0].includes(s.mis)).length<f[3][1];
+let roomWho=null,roomCv=null;
+function renderRoom(){const S=$('#v-room'),n=roomWho||me;if(!n){S.innerHTML='<div class="empty">선원을 먼저 확인해 주세요.</div>';return}
+ const mine=n===me,R=roomOf(n),own=new Set(ownedOf(n));$('#shT').textContent=mine?'우리 집 안':`${disp(n)}의 집`;$('#shS').textContent=mine?'환경 활동으로 모은 베리로 가구를 사서 꾸며요':'친구 방 구경 중';
+ const key=JSON.stringify([n,R,lookOf(n),me?bal(me):0,ownedOf(n),D.subs.filter(x=>x.crew===n&&x.status==='ok').length]);if(S.dataset.key===key&&S.querySelector('#roomCv')&&roomCv)return;S.dataset.key=key;
+ const list=mine?`<h3 class="svh" style="margin-top:14px">🛋️ 가구 <span class="mute" style="font-size:13px;font-weight:500">내 베리 ${fmt(bal(me))}</span></h3><div class="furn">${FURN.map(f=>{const [k,nm,p,req]=f,has=!p||own.has('f:'+k),on=R.items.includes(k),lock=furnLocked(n,f);return `<button data-furn="${k}" class="${on?'on':''} ${lock?'lock':''}" ${lock?'disabled':''}><b>${nm}</b><small>${lock?`🔒 ${req[2]} 미션을 하면 열려요`:has?(on?'✓ 놓여 있음 · 누르면 치우기':'눌러서 놓기'):`${p}베리`}</small></button>`}).join('')}</div>
+ <h3 class="svh">🎨 벽지 · 바닥 <span class="mute" style="font-size:13px;font-weight:500">무료</span></h3><div class="clRow">${WALLS.map(c=>`<button class="sw" data-rwall="${c}" aria-pressed="${R.wall===c}" style="background:${c}"></button>`).join('')}<span style="width:12px"></span>${FLOORS.map(c=>`<button class="sw" data-rfloor="${c}" aria-pressed="${R.floor===c}" style="background:${c}"></button>`).join('')}</div>`
+ :`<div class="card" style="margin-top:12px;text-align:center"><p style="margin:0 0 8px">${h(disp(n))}의 방이에요. 가구 ${R.items.length}개</p>${me?`<button class="btn" data-pact="msg|${h(n)}">📮 방명록 쪽지 남기기</button>`:''}</div>`;
+ S.innerHTML=`<div class="roomBox"><canvas id="roomCv"></canvas><p class="mute" style="text-align:center;font-size:12px;margin:4px 0 0">${mine?'가구를 누르면 바로 방에 놓여요':''}</p></div>${list}`;
+ if(roomCv){roomCv.stop();roomCv=null}
+ try{roomCv=G3&&G3.room?G3.room(S.querySelector('#roomCv')):null;if(roomCv)roomCv.set(lookOf(n),R.items,R.wall,R.floor)}catch(e){roomCv=null}}
+async function roomSave(patch){const cd=crewDoc(me),R=roomOf(me);await put('crew',Object.assign({},cd,{room:Object.assign({},R,patch)}))}
+$('#v-room').addEventListener('click',async e=>{if(roomWho&&roomWho!==me)return;const f=e.target.closest('[data-furn]'),wl=e.target.closest('[data-rwall]'),fl=e.target.closest('[data-rfloor]');
+ if(wl){await roomSave({wall:wl.dataset.rwall});renderRoom();beep('step');return}
+ if(fl){await roomSave({floor:fl.dataset.rfloor});renderRoom();beep('step');return}
+ if(!f)return;const F=FURN.find(x=>x[0]===f.dataset.furn);if(!F||furnLocked(me,F))return;const [k,nm,p]=F,own=ownedOf(me).includes('f:'+k)||!p,R=roomOf(me);
+ if(!own){if(bal(me)<p){note('베리가 부족해요',`${p}베리가 필요해요. 미션·퀴즈·게임으로 베리를 모아 봐요!`);return}const ok=await pop('가구를 살까요?',`<b>${h(nm)}</b> · ${coin(p)}<br><span class="mute">한 번 사면 계속 놓았다 치웠다 할 수 있어요.</span>`,[{t:'취소',c:'ghost',v:0},{t:'사서 놓기',v:1}]);if(!ok)return;
+  await put('ledger',{id:'RF'+ckey(me)+k,crew:me,amt:-p,reason:'가구: '+nm,ts:Date.now()});const cd=crewDoc(me);await put('crew',Object.assign({},cd,{owned:[...new Set([...ownedOf(me),'f:'+k])],room:Object.assign({},R,{items:[...new Set([...R.items,k])]})}));beep('coin');confetti();renderRoom();return}
+ const items=R.items.includes(k)?R.items.filter(x=>x!==k):[...R.items,k];await roomSave({items});beep('step');renderRoom()});
 const mailShown=new Set();let mailBusy=false;
 async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
  const L=D.msgs.filter(x=>x.to===me&&!x.read&&!x.hidden&&!mailShown.has(x.id)).sort((a,b)=>a.ts-b.ts);const m=L[0];if(!m)return;
@@ -820,7 +847,7 @@ const SPOTS=[
  {id:'market',x:1065,y:705,name:'난파선 상점',r:70}
 ];
 const HOUSES=[[152,424],[152,548],[84,424],[220,424],[50,486],[118,362],[186,362],[84,548],[220,548],[152,300],[118,610],[186,610],[16,424],[288,424],[-18,486],[50,362],[254,362],[16,548],[288,548],[84,300],[220,300],[50,610],[254,610],[-52,424],[-18,362]];
-const roster=()=>D.crew.filter(c=>c.pin&&!c.gone).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>c.name);
+const roster=()=>D.crew.filter(c=>(c.pin||c.pinReset)&&!c.gone).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>c.name);
 
 function baseMap(){
  const P="M150 420 C140 260 280 140 480 120 C650 104 780 86 950 128 C1100 166 1150 310 1125 440 C1104 570 1060 690 880 718 C700 745 520 755 350 725 C200 698 158 560 150 420 Z";
@@ -902,7 +929,7 @@ async function plantHere(){if(!carry||!me)return;const x=av.x,y=av.y;
  note('나무를 심었어요!',`${h(disp(me))}의 ${KINDS[kind]}가 땅에 뿌리를 내렸어요.<br>내일은 조금 더 자라고, 모레는 다 큰 나무가 돼요.`)}
 function placeData(n){
  if(n.id==='vill'){const L=lineFor(n.who);return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:tdisp(n.who),d:'“'+L[Math.floor(Date.now()/4000)%L.length]+'”'+(specOf(n.who).length?' · '+specOf(n.who).slice(0,2).join(', '):''),a:me&&n.who!==me?[['쪽지 보내기','msg|'+n.who,'칭찬이나 응원 한마디']]:[]}}
- if(n.id==='house'){const lit=todayCrew().has(n.who),mine=n.who===me;return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:mine?'우리 집':n.name,d:lit?'오늘 실천해서 창문에 불이 켜졌어요!':mine?'아직 불이 꺼져 있어요. 미션을 하면 불이 켜져요.':'아직 불이 꺼져 있어요.',a:mine?[['🏠 집 키우기','house',`지금 Lv.${houseLv(me)} ${HOUSE_LV[houseLv(me)].name}`],['받은 쪽지 보기','cabin',unread()?`새 쪽지 ${unread()}개`:''],['내 수첩 보기','cabin','베리·인증 기록'],['장식 도감','book','내가 모은 장식']]:(me?[['우체통에 쪽지 넣기','msg|'+n.who,'응원 한마디']]:[])}}
+ if(n.id==='house'){const lit=todayCrew().has(n.who),mine=n.who===me;return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:mine?'우리 집':n.name,d:lit?'오늘 실천해서 창문에 불이 켜졌어요!':mine?'아직 불이 꺼져 있어요. 미션을 하면 불이 켜져요.':'아직 불이 꺼져 있어요.',a:mine?[['🏠 집에 들어가기','room|'+me,'가구 사서 방 꾸미기'],['🏠 집 키우기','house',`지금 Lv.${houseLv(me)} ${HOUSE_LV[houseLv(me)].name}`],['받은 쪽지 보기','cabin',unread()?`새 쪽지 ${unread()}개`:''],['내 수첩 보기','cabin','베리·인증 기록'],['장식 도감','book','내가 모은 장식']]:[['🏠 놀러 가기','room|'+n.who,'친구 방 구경'],...(me?[['우체통에 쪽지 넣기','msg|'+n.who,'응원 한마디']]:[])]}}
  const ok=okSubs().length,st=stageOf(ok);
  if(n.id==='deck')return {ic:ICO.deck,t:'트리 광장',d:`${st+1}단계 · ${cfg.stages[st].n} · 장식 ${ok}개`,a:[['트리와 선물 상자 보기','deck','다음 선물까지 확인'],['오늘의 질문 보기','quest|m7','생각 나누기 미션']]};
  if(n.id==='nursery'){const pd=me&&plantedToday(me);return {ic:ICO.nursery,t:'묘목장',d:!me?'선원 확인을 하면 묘목을 받을 수 있어요.':carry?`${KINDS[carry]} 묘목을 들고 있어요. 빈터로 가서 심어요!`:pd?'오늘은 이미 나무를 심었어요. 내일 또 와요!':didToday(me)?'오늘 실천했으니 묘목 1그루를 받을 수 있어요.':'오늘 미션을 인증하면 묘목을 받을 수 있어요.',a:canSapling()?[['동백나무 묘목 받기','get|camellia','완도의 꽃'],['전나무 묘목 받기','get|fir','크리스마스 나무'],['소나무 묘목 받기','get|pine','사계절 푸른 나무']]:(!me?[['선원 확인하기','login','']]:(!didToday(me)&&!pd?[['미션 하러 가기','quest','인증하면 묘목']]:[])),extra:`<p style="margin:10px 0 0;font-size:13px">지금까지 섬에 심은 나무 <b>${D.plants.length}그루</b></p>`}}
@@ -945,7 +972,7 @@ const ICO={game:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="
  admin:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5" fill="none" stroke="#1f2f3a" stroke-width="3"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M6.8 25.2l3.5-3.5M21.7 10.3l3.5-3.5" stroke="#1f2f3a" stroke-width="3" stroke-linecap="round"/></svg>',
  login:'<svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="6" fill="#ffe1c6"/><path d="M5 29c1-7 6-10 11-10s10 3 11 10z" fill="#4fb8d8"/></svg>'
 };
-const TITLES={deck:['트리 광장','모두의 실천이 장식이 돼요'],quest:['미션 게시판','실천을 인증하고 베리를 받아요'],quiz:['퀴즈 등대','하루 한 번, 맞힐수록 베리'],market:['난파선 상점','베리로 물건을 바꿔요'],cabin:['베리 은행 · 내 수첩','내 베리와 기록'],book:['장식 도감','내가 모은 미션 장식'],game:['게임','놀면서 배우는 환경 미니게임'],survey:['설문','솔직하게 답해 주세요'],admin:['관리자 · 은행','승인과 관리'],login:['선원 확인','내 닉네임을 누르고 비밀번호를 넣어요']};
+const TITLES={deck:['트리 광장','모두의 실천이 장식이 돼요'],quest:['미션 게시판','실천을 인증하고 베리를 받아요'],quiz:['퀴즈 등대','하루 한 번, 맞힐수록 베리'],market:['난파선 상점','베리로 물건을 바꿔요'],cabin:['베리 은행 · 내 수첩','내 베리와 기록'],book:['장식 도감','내가 모은 미션 장식'],game:['게임','놀면서 배우는 환경 미니게임'],room:['우리 집 안','가구를 사서 꾸며요'],survey:['설문','솔직하게 답해 주세요'],admin:['관리자 · 은행','승인과 관리'],login:['선원 확인','내 닉네임을 누르고 비밀번호를 넣어요']};
 const DOCK=[['cabin','수첩'],['closet','옷장'],['quest','미션'],['quiz','퀴즈'],['game','게임'],['deck','트리'],['market','상점']];
 
 /* ---------- sheets / routing ---------- */
@@ -953,6 +980,7 @@ const NEEDS_LOGIN=['quest','quiz','cabin','book','survey','game'];
 function open(v,opt){
  opt=opt||'';if(v==='survey'&&(opt==='pre'||opt==='post'))svKind=opt;if(opt&&opt.startsWith('m'))qs.mis=opt;if(opt==='box')mFilter='box';
  if(v&&v.house){note(`${disp(v.house)}의 집`,todayCrew().has(v.house)?'오늘 실천한 선원이라 창문에 불이 켜져 있어요!':'아직 불이 꺼져 있어요. 오늘 미션을 하면 불이 켜져요.');return}
+ if(v==='room'){roomWho=opt||me;$('#v-room').dataset.key='';if(!roomWho){afterLogin=null;v='login'}}
  if(NEEDS_LOGIN.includes(v)&&!me){afterLogin=opt?v+'|'+opt:v;v='login'}
  view=v;$$('.v').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));
  $('#shI').innerHTML=ICO[v]||'';$('#shT').textContent=TITLES[v][0];$('#shS').textContent=TITLES[v][1];
@@ -961,7 +989,7 @@ function open(v,opt){
  if(v==='quiz'&&!quizRun)quizRun=null;
  render();renderPlace();if(opt==='reg')setTimeout(()=>{const r=$('#rName');if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.focus()}},250);if(opt&&opt.startsWith('m'))setTimeout(()=>{const e=$('#evWrap');e&&e.scrollIntoView({behavior:'smooth',block:'start'})},250);try{history.replaceState(null,'',v==='login'?location.pathname:'#'+v)}catch(e){}
 }
-function closeSheet(){gmStop();$('#v-game').innerHTML='';view=null;$('#sheet').classList.add('hide');document.body.classList.remove('sheetopen');render();renderPlace();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function closeSheet(){gmStop();if(roomCv){roomCv.stop();roomCv=null}$('#v-room').innerHTML='';$('#v-room').dataset.key='';$('#v-game').innerHTML='';view=null;$('#sheet').classList.add('hide');document.body.classList.remove('sheetopen');render();renderPlace();try{history.replaceState(null,'',location.pathname)}catch(e){}}
 $('#shX').onclick=closeSheet;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view&&$('#pop').classList.contains('hide'))closeSheet()});
@@ -986,7 +1014,7 @@ async function register(){
  note(teacher?'선생님, 환영해요!':'새 집이 생겼어요!',teacher?'마을 주민으로 함께해요. 미션·퀴즈·나무 심기를 같이 할 수 있어요.':`마을 섬에 <b>${h(nick)}</b>의 집이 지어졌어요. 오늘 미션을 하면 창문에 불이 켜져요!`)}
 async function login(n){
  const c=crewDoc(n);
- if(!c||!c.pin){const a=await pinPad(`${n}, 반가워요`,'처음이에요. 비밀번호 4자리를 만들어요.');if(!a)return;const b=await pinPad('한 번 더','같은 비밀번호를 다시 눌러요.');if(a!==b){note('비밀번호가 달라요','처음부터 다시 해 주세요.');return}await put('crew',{id:ckey(n),name:n,pin:await hp(a),ts:Date.now()})}
+ if(!c||!c.pin){const a=await pinPad(`${disp(n)}, 반가워요`,c&&c.pinReset?'비밀번호가 초기화됐어요. 새 비밀번호 4자리를 만들어요.':'처음이에요. 비밀번호 4자리를 만들어요.');if(!a)return;const b=await pinPad('한 번 더','같은 비밀번호를 다시 눌러요.');if(a!==b){note('비밀번호가 달라요','처음부터 다시 해 주세요.');return}await put('crew',Object.assign({},c||{},{id:(c&&c.id)||ckey(n),name:n,pin:await hp(a),ts:(c&&c.ts)||Date.now(),pinReset:false}))}
  else{const a=await pinPad(n,'비밀번호 4자리');if(a===null)return;if((await hp(a))!==String(c.pin)&&a!==String(c.pin)){note('비밀번호가 달라요','잊어버렸으면 선생님께 초기화를 부탁해요.');return}}
  me=n;lastAct=Date.now();if(!(crewDoc(n)&&crewDoc(n).nick))await askNick(n);drawAvatar();beep('ok');const nx=afterLogin;afterLogin=null;if(nx){const [a,b]=String(nx).split('|');open(a,b)}else closeSheet();render();
 }
@@ -1006,7 +1034,7 @@ function render(){
  const dot={closet:me&&!clSeen,cabin:unread()>0,quiz:me&&!quizDone(me),quest:me&&!D.subs.some(s=>s.crew===me&&s.date===today())};
  $('#dock').innerHTML=DOCK.map(([k,l])=>`<button ${k==='closet'?'data-closet':`data-open="${k}"`} aria-current="${view===k}" class="${dot[k]?'dot':''}">${ICO[k]}${l}</button>`).join('');
  if(!view)return;
- ({deck:renderDeck,login:renderLogin,quest:renderQuest,quiz:renderQuiz,market:renderMarket,cabin:renderCabin,book:renderBook,survey:renderSurvey,game:renderGame,admin:renderAdmin}[view]||(()=>{}))();
+ ({deck:renderDeck,login:renderLogin,quest:renderQuest,quiz:renderQuiz,market:renderMarket,cabin:renderCabin,book:renderBook,survey:renderSurvey,game:renderGame,room:renderRoom,admin:renderAdmin}[view]||(()=>{}))();
 }
 function giftSVG(op){return op?`<svg viewBox="0 0 40 40"><rect x="6" y="18" width="28" height="18" rx="3" fill="#e5484d"/><rect x="18" y="18" width="4" height="18" fill="#f7d36f"/><path d="M4 12l30-4 2 8-30 4z" fill="#f06a6f"/><path d="M20 10c-6-8-12-2-6 1M20 10c6-8 12-2 6 1" stroke="#eab23a" stroke-width="2.5" fill="none"/></svg>`:`<svg viewBox="0 0 40 40"><rect x="6" y="16" width="28" height="20" rx="3" fill="#c9d6dd"/><rect x="4" y="12" width="32" height="7" rx="2" fill="#dbe5ea"/><rect x="18" y="12" width="4" height="24" fill="#aebfc8"/><rect x="14" y="22" width="12" height="10" rx="2" fill="#8fa3ae"/><path d="M17 22v-3a3 3 0 0 1 6 0v3" stroke="#62798a" stroke-width="2" fill="none"/></svg>`}
 function renderDeck(){
@@ -1334,6 +1362,7 @@ document.addEventListener('click',async e=>{
  if(c('#zOut')){if(G3)G3.zoom(1);return}
  if(c('#inBtn')){afterLogin=null;open('login');return}
  if(x=c('[data-gmstart]')){x.dataset.gmstart==='sort'?startSort():startBeach();return}
+ if(c('[data-myroom]')){open('room',me);return}
  if(c('[data-spin]')){openSpin();return}
  if(c('[data-house]')&&!c('svg')){openHouse();return}
  if(c('[data-gacha]')){openGacha();return}
@@ -1382,7 +1411,7 @@ if(x=c('[data-refund]')){const o=D.orders.find(i=>i.id===x.dataset.refund);if(!o
   for(const [col,id] of jobs)await del(col,id);if(me===n)logout();render();note('삭제했어요',`${jobs.length}개 기록을 지웠어요.`);return}
  if(x=c('[data-gone]')){const n=x.dataset.gone,cd=crewDoc(n);if(cd&&await pop('등록 삭제',`${h(cd.real||'')}(${h(cd.nick||'')}) 선원을 명단에서 뺄까요? 집이 사라지고, 기록은 남아요.`,[{t:'취소',c:'ghost',v:0},{t:'삭제',v:1}]))await put('crew',Object.assign({},cd,{gone:true,pin:null}));return}
  if(x=c('[data-rn]')){const n=x.dataset.rn,cd=crewDoc(n);if(cd&&cd.nick&&await pop('닉네임 지우기',`${h(n)}의 닉네임 '${h(cd.nick)}'을(를) 지울까요? 다음에 들어오면 새로 정해요.`,[{t:'취소',c:'ghost',v:0},{t:'지우기',v:1}]))await put('crew',Object.assign({},cd,{nick:null}));return}
- if(x=c('[data-rp]')){const n=x.dataset.rp,cd=crewDoc(n);if(cd&&await pop('비밀번호 초기화',`${h(n)}의 비밀번호를 지울까요? 다음에 들어올 때 새로 만들어요.`,[{t:'취소',c:'ghost',v:0},{t:'초기화',v:1}]))await put('crew',Object.assign({},cd,{pin:null}));return}
+ if(x=c('[data-rp]')){const n=x.dataset.rp,cd=crewDoc(n);if(cd&&await pop('비밀번호 초기화',`${h(n)}의 비밀번호를 지울까요? 다음에 들어올 때 새로 만들어요.`,[{t:'취소',c:'ghost',v:0},{t:'초기화',v:1}]))await put('crew',Object.assign({},cd,{pin:null,pinReset:true}));note('초기화했어요',`${h(disp(n))} 선원은 그대로 남아 있어요. 다음에 들어올 때 새 비밀번호를 만들어요.`);return}
  if(x=c('[data-adj]')){const n=x.dataset.adj,r=await pop('베리 조정',`<div class="frm" style="text-align:left"><div><label for="adjA">더하거나 뺄 베리 (빼려면 -)</label><input id="adjA" type="number"></div><div><label for="adjR">이유</label><input id="adjR" placeholder="예: 부스 도우미 보상"></div></div>`,[{t:'취소',c:'ghost',v:0},{t:'적용',v:1}]),a=+(($('#adjA')||{}).value||0);if(r&&a)await put('ledger',{id:uid('A'),crew:n,amt:a,reason:($('#adjR')||{}).value||'관리자 조정',ts:Date.now()});return}
  if(c('#copyAll')){const rows=[['날짜','선원','미션','베리','결과','처리']].concat([...D.subs].sort((a,b)=>a.ts-b.ts).map(s=>[s.date,(crewDoc(s.crew)||{}).real||s.crew,s.misName,s.berry,{ok:'승인',no:'반려',pending:'대기'}[s.status],s.by==='bank'?'은행장':s.by==='admin'?'관리자':''])).concat([[],['날짜','선원','퀴즈 정답','문제 수']]).concat(D.quiz.map(z=>[z.date,z.crew,z.score,z.n]));try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));const b=$('#copyAll');b.textContent='복사했어요!';setTimeout(()=>b.textContent='기록 복사(엑셀용)',2000)}catch(err){}return}
  if(x=c('#fSky')){return}
@@ -1660,6 +1689,28 @@ function init3D(){
   else if(k==='turtle'){add(P,G.half,M(0x3f8a4a),0,.3,0,.6,.5,.7);add(P,G.cyl,M(0x2e6b38),0,.32,0,.62,.05,.72);add(P,G.sph,M(0x9ccf7a),0,.4,.78,.22,.2,.24);[-1,1].forEach(sd=>{add(P,G.sph,E,sd*.1,.48,.96,.04,.04,.03);add(P,G.sph,M(0x9ccf7a),sd*.55,.25,.4,.25,.08,.14);add(P,G.sph,M(0x9ccf7a),sd*.45,.25,-.45,.18,.07,.12)})}
   else if(k==='seal'){const C=M(0xa9b4bd);add(P,G.sph,C,0,.4,0,.42,.38,.75);add(P,G.sph,C,0,.72,.55,.34,.32,.32);add(P,G.sph,M(0xd7dee3),0,.62,.82,.14,.1,.08);add(P,G.sph,E,0,.68,.88,.05,.04,.03);[-1,1].forEach(sd=>{add(P,G.sph,E,sd*.13,.8,.8,.05,.06,.03);const f=add(P,G.sph,C,sd*.4,.15,.2,.22,.06,.14);f.rotation.y=sd*.4});add(P,G.sph,C,0,.25,-.75,.3,.06,.16)}
   P.scale.setScalar(.9)}
+ function roomView(cv){const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));const w=cv.clientWidth||340,hh=cv.clientHeight||300;r.setSize(w,hh,false);
+  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xfff6e8,0x8a7a6a,.95));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(4,9,6);sc.add(dl);sc.add(new T.AmbientLight(0xffffff,.25));
+  const cm=new T.PerspectiveCamera(36,w/hh,.1,100);cm.position.set(11.5,10.5,13.5);cm.lookAt(-.3,1.0,-.6);
+  let root=null,ch=null,fire=null,run=true,t0=performance.now();
+  const loop=()=>{if(!run)return;const t=(performance.now()-t0)/1000;if(ch){ch.body.position.y=Math.sin(t*2)*.03;ch.g.rotation.y=.5+Math.sin(t*.6)*.25;if(ch.pet)ch.pet.position.y=Math.abs(Math.sin(t*2.2))*.06}if(fire)fire.scale.y=1+Math.sin(t*9)*.12;r.render(sc,cm);requestAnimationFrame(loop)};
+  function build(lk,items,wall,floor){if(root)sc.remove(root);root=new T.Group();sc.add(root);fire=null;const R=root,has=k=>items.includes(k),wc=parseInt(String(wall||'#f4e6d4').slice(1),16),fc=parseInt(String(floor||'#c99a6b').slice(1),16);
+   add(R,G.box,MT(fc,'wood',3),0,-.1,0,8,.2,8);add(R,G.box,M(wc),0,2.4,-4,8,5,.2);add(R,G.box,M(wc),-4,2.4,0,.2,5,8);add(R,G.box,M(new T.Color(wc).multiplyScalar(.85).getHex()),0,.15,-3.88,8,.3,.05);add(R,G.box,M(new T.Color(wc).multiplyScalar(.85).getHex()),-3.88,.15,0,.05,.3,8);
+   const nt=(new Date().getHours()>=18||new Date().getHours()<6);add(R,G.box,M(0xf5f0e6),-3.88,2.6,.6,.12,2.0,2.4);add(R,G.box,MB(nt?0x24365e:0x9fd8f5),-3.82,2.6,.6,.06,1.7,2.1);add(R,G.box,M(0xf5f0e6),-3.8,2.6,.6,.08,1.7,.08);add(R,G.box,M(0xf5f0e6),-3.8,2.6,.6,.08,.08,2.1);for(let i=0;i<6;i++)add(R,G.sph,MB(0xffffff),-3.78,2.0+Math.random()*1.3,-.3+Math.random()*1.8,.04);
+   if(has('bed')){const b=grp(R,-2.6,0,-2.7);add(b,G.box,MT(0x9a6a44,'wood',1),0,.3,0,2.0,.6,2.6);add(b,G.box,M(0xffffff),0,.7,0,1.85,.25,2.45);add(b,G.box,M(0xe5484d),0,.86,.35,1.9,.1,1.7);add(b,G.box,M(0xffffff),0,.92,-.85,1.2,.25,.5);add(b,G.box,MT(0x9a6a44,'wood',1),0,1.0,-1.3,2.0,1.4,.15)}
+   if(has('rug')){add(R,G.cyl,M(0x2f9a63),.3,.02,.6,1.7,.04,1.7);add(R,G.cyl,M(0xfaf7f2),.3,.03,.6,1.3,.04,1.3);add(R,G.cyl,M(0xe5484d),.3,.04,.6,.8,.04,.8)}
+   if(has('sofa')){const s=grp(R,-3.2,0,1.9);s.rotation.y=Math.PI/2;add(s,G.box,M(0x4aa3df),0,.4,0,2.2,.6,1.0);add(s,G.box,M(0x3a86bd),0,1.0,-.4,2.2,.8,.25);[-1,1].forEach(sd=>add(s,G.box,M(0x3a86bd),sd*1.05,.7,0,.2,.6,1.0));add(s,G.box,M(0xffd84a),-.5,.85,-.15,.5,.45,.15)}
+   if(has('table')){add(R,G.cyl,MT(0xb98552,'wood',1),.9,1.0,1.4,.9,.1,.9);add(R,G.cyl,MT(0x8a5a34,'wood',1),.9,.5,1.4,.12,1.0,.12);add(R,G.cyl,M(0xfaf7f2),.9,1.12,1.4,.25,.12,.25);add(R,G.sph,M(0x7a4e2c),.9,1.2,1.4,.14,.06,.14)}
+   if(has('lamp')){const l=grp(R,3.2,0,-3.1);add(l,G.cyl,M(0x5a6570),0,.9,0,.06,1.8,.06);add(l,G.cyl,M(0x5a6570),0,.05,0,.35,.1,.35);add(l,G.cone,MB(0xfff2b0),0,1.95,0,.45,.5,.45);add(l,G.box,M(0x24365e),.5,.4,.3,.6,.04,.4).rotation.x=-.4}
+   if(has('plant')){const p=grp(R,-3.6,1.62,-.25);add(p,G.cyl,MB(0xbfe6f7),0,0,0,.18,.4,.18);add(p,G.sph,M(0x3fa35a),0,.35,0,.25,.22,.25);add(p,G.sph,M(0x2f8a4a),.12,.5,.05,.15);const p2=grp(R,-3.6,1.62,1.45);add(p2,G.cyl,MB(0xbfe6f7),0,0,0,.18,.4,.18);add(p2,G.sph,M(0xff8fb1),0,.35,0,.22)}
+   if(has('shelf')){const s=grp(R,1.4,0,-3.6);add(s,G.box,MT(0x9a6a44,'wood',1),0,1.4,0,1.8,2.8,.5);[0.5,1.3,2.1].forEach(y=>{add(s,G.box,M(0x7a4e2c),0,y,.05,1.7,.06,.45);[0,1,2,3,4,5].forEach(i=>add(s,G.box,M([0x2f7fd6,0x5fd38d,0xe5484d,0xffd84a,0xb39cff,0xf2a23a][(i+y*3|0)%6]),-.65+i*.26,y+.28,.08,.18,.48,.32))})}
+   if(has('fire')){const f=grp(R,-1.0,0,-3.65);add(f,G.box,MT(0xb8a89a,'brick',1),0,.9,0,1.8,1.8,.6);add(f,G.box,M(0x2a2a33),0,.6,.2,1.0,.8,.3);add(f,G.box,MT(0x9a6a44,'wood',1),0,1.85,.05,2.1,.15,.75);fire=add(f,G.cone,MB(0xff9a3c),0,.55,.3,.3,.6,.2);add(f,G.cone,MB(0xffd84a),0,.48,.36,.16,.35,.1);[-1,1].forEach(sd=>{add(f,G.box,M(0xe5484d),sd*.6,1.55,.35,.22,.35,.05);add(f,G.box,M(0xffffff),sd*.6,1.75,.35,.24,.08,.06)})}
+   if(has('xtree')){const x=grp(R,3.0,0,-1.2);add(x,G.cyl,M(0x7a4e2c),0,.25,0,.12,.5,.12);[[.9,.95,1],[1.6,.75,.8],[2.2,.5,.6]].forEach(([y,rr,h2])=>add(x,G.cone,MT(0x2f7a4a,'needle',1),0,y,0,rr,h2,rr));add(x,G.sph,MB(0xffd84a),0,2.6,0,.13);for(let i=0;i<12;i++){const a=i*1.3,y=.7+i*.13,rr=.9-i*.06;add(x,G.sph,MB([0xe5484d,0xffd84a,0x8fd0f0,0xff8fb1][i%4]),Math.cos(a)*rr,y,Math.sin(a)*rr,.07)}add(x,G.box,M(0xe5484d),.5,.18,.4,.35,.35,.35);add(x,G.box,M(0x2f7fd6),-.4,.15,.5,.3,.3,.3)}
+   if(has('frame')){add(R,G.box,MT(0x9a6a44,'wood',1),-2.4,3.0,-3.88,1.1,.85,.06);add(R,G.box,MB(0x8fd0f0),-2.4,3.0,-3.84,.9,.65,.04);add(R,G.sph,MB(0x2f9a63),-2.6,2.85,-3.81,.2,.12,.02);add(R,G.sph,MB(0xffd84a),-2.15,3.15,-3.81,.1)}
+   if(has('recycle')){[[0x4aa3df,0],[0xffd84a,.62],[0x5fd38d,1.24]].forEach(([c,dx])=>{add(R,G.box,M(c),2.0+dx,.4,2.9,.55,.8,.55);add(R,G.box,M(new T.Color(c).multiplyScalar(.8).getHex()),2.0+dx,.82,2.9,.6,.06,.6)})}
+   if(has('aquarium')){add(R,G.box,M(0x5a6570),3.4,.45,1.2,.9,.9,1.6);add(R,G.box,MB(0x8fd0f0),3.4,1.25,1.2,.85,.7,1.5);[0xf2a23a,0xe5484d,0xffd84a].forEach((c,i)=>add(R,G.sph,MB(c),3.4,1.15+i*.12,.8+i*.35,.08,.06,.12));add(R,G.sph,M(0x2f8a4a),3.4,1.0,1.7,.15,.25,.1)}
+   ch=makeChar(lk);ch.g.position.set(1.2,0,1.9);ch.g.scale.setScalar(.8);R.add(ch.g)}
+  return {set(lk,items,wall,floor){build(lk,items||[],wall,floor);if(run&&!loop.on){loop.on=1;loop()}},stop(){run=false;try{r.dispose();r.forceContextLoss()}catch(e){}}}}
  function preview(cv){const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));const w=cv.clientWidth||200,hh=cv.clientHeight||220;r.setSize(w,hh,false);const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x9ab8c8,1.05));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(3,6,6);sc.add(dl);sc.add(new T.AmbientLight(0xffffff,.25));const cm=new T.PerspectiveCamera(28,w/hh,.1,60);cm.position.set(0,2.9,12.5);cm.lookAt(0,2.0,0);let ch=null,run=true,t0=performance.now(),drag=null,rot=0;
   cv.addEventListener('pointerdown',e=>{drag=e.clientX});addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointermove',e=>{if(drag!==null){rot+=(e.clientX-drag)*.02;drag=e.clientX}});
   const loop=()=>{if(!run)return;const t=(performance.now()-t0)/1000;if(ch){ch.g.rotation.y=rot+(drag===null?Math.sin(t*.8)*.45:0);ch.body.position.y=Math.sin(t*2)*.03}r.render(sc,cm);requestAnimationFrame(loop)};
@@ -1729,7 +1780,7 @@ function init3D(){
  labs.forEach(l=>{const s=proj(l.p);if(!s||!l.el.textContent){l.el.style.display='none';return}let op=1;if(l.id){const sp=SPOTS.find(q=>q.id===l.id),d=Math.hypot(sp.x-av.x,sp.y-av.y);op=Math.max(0,Math.min(1,(260-d)/80))}else if(l.house!==undefined){const [hx,hy]=HOUSES[l.house],d=Math.hypot(hx-av.x,hy-av.y);op=roster()[l.house]===me?1:Math.max(0,Math.min(1,(150-d)/50))}if(op<=0){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=op;l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
   R.render(scene,cam);
  }
- return {preview,scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
+ return {preview,room:roomView,scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
 }
 
 if(location.protocol==='file:')window.__eco={av,walkTo:(...a)=>walkTo(...a),route,onIsland,SPOTS,ISL,BRIDGES,joyV,get G3(){return G3}};
