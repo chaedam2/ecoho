@@ -188,6 +188,7 @@ body.snapping .hud,body.snapping #dock,body.snapping #inBar,body.snapping #inDra
 .fPh{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fPh img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 .fTick{overflow:hidden;margin-top:18px;background:rgba(255,255,255,.06);border-radius:99px;padding:10px 0;white-space:nowrap}.fTick>div{display:inline-block;animation:tick 60s linear infinite}.fTick span{margin:0 26px;font-size:clamp(15px,1.5vw,21px);font-weight:700}.fTick em{color:#9fd3ea;font-style:normal}@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}.fNote{color:#7fa6bb;font-size:12px;margin-top:14px}
 @media (max-width:600px){.fBig{grid-column:1/-1}#fest{padding:60px 16px 30px}}
+.npcQ{background:#f3f8fb;border-radius:14px;padding:14px;font-size:17px;font-weight:800;text-align:center;line-height:1.5;word-break:keep-all}.npcO{background:#2f7fd6!important}.npcX{background:#e5484d!important}.lab.npcN{background:#fff7e0;border:2px solid #eab23a}
 .gmCard{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.gmIc{font-size:44px;line-height:1}
 .gmTop{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin-bottom:10px}.gmTop b{font-size:20px}.gmCombo{color:#e5484d;font-weight:900}
 .sortStage{position:relative;height:190px;display:grid;place-items:center;background:linear-gradient(#eaf6fb,#fff);border-radius:20px;margin-bottom:12px;overflow:hidden}
@@ -538,7 +539,7 @@ const DEF={
  prompt:'너는 중학교 환경 실천 미션의 사진 확인 도우미야. 미션: {미션}\n인정 기준: {기준}\n사진이 기준에 맞는 실천을 보여 주는지 판단해. 사람 얼굴은 판단에 쓰지 마.\n아래 JSON으로만 답해.\n{"pass": true 또는 false, "reason": "승인자에게 보여 줄 짧은 한 문장"}'
 };
 let cfg=structuredClone(DEF);
-const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[],album:[],dons:[],pledges:[]};
+const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[],album:[],dons:[],pledges:[],npcq:[]};
 let db=null,assets=null,mode='init',cfgReady=false,me=null,role=null,lastAct=Date.now();
 let shopAll=false,qs={mis:null,file:null},mFilter='all',admTab='subs',view=null,afterLogin=null,quizRun=null,sound=false;
 
@@ -774,14 +775,14 @@ function startBeach(){gmStop();const S=$('#v-game');let left=30,score=0,missed=0
  B.addEventListener('pointerdown',ev=>{const e=ev.target.closest('.bt');if(!e||!gm||e.classList.contains('got'))return;if(e.dataset.life){hurt++;score=Math.max(0,score-2);beep('no');e.classList.add('ouch');e.textContent='💦';setTimeout(()=>e.remove(),400)}else{score++;beep('ok');e.classList.add('got');setTimeout(()=>e.remove(),250)}$('#gmS').textContent=score});
  gm={g:'beach',timers:[],t:setInterval(()=>{if(view!=='game'){gmStop();return}left--;const t=$('#gmT');if(t)t.textContent=left;if(left<=0){clearInterval(gm.t);clearInterval(gm.t2);B.querySelectorAll('.bt').forEach(x=>x.remove());gmEnd('beach',score,`<br>주운 쓰레기 ${score+hurt*2}개 · <b>놓친 쓰레기 ${missed}개가 바다로 흘러갔어요</b>${hurt?`<br>바다 생물을 ${hurt}번 건드렸어요 (−${hurt*2}점)`:''}`)}},1000)};
  gm.t2=setInterval(()=>{spawn();if(left<10&&Math.random()<.5)spawn()},780);spawn()}
-const NEWS_V='news_v5';
+const NEWS_V='news_v6';
 function playBday(){try{mInit();if(mctx.state==='suspended')mctx.resume()}catch(e){return}const N='G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 G4 .75 G4 .25 G5 1 E5 1 C5 1 B4 1 A4 2 F5 .75 F5 .25 E5 1 C5 1 D5 1 C5 3'.split(' ');let t=mctx.currentTime+.1;const Q=.42;for(let i=0;i<N.length;i+=2){const m=MIDI(N[i]),d=+N[i+1];piano(m+12*0,t,d*Q,.9);if(d>=1)piano(m-12,t,d*Q,.25);t+=d*Q}}
 async function bdayPop(){if(!$('#pop').classList.contains('hide')||view)return;const B=bdays();if(!B.length)return;const k='eco_bd_'+mmdd()+'_'+B.join(',');try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){return}
  const mine=me&&B.includes(me),who=B.map(n=>h(disp(n))).join(', ');confetti();
  const r=await pop(mine?'🎂 생일 축하해요!':'🎂 오늘은 생일인 친구가 있어요!',mine?`<div style="text-align:center;font-size:44px">🎉🎂🎈</div><p style="text-align:center"><b>${who}</b>, 생일 축하해요!<br>오늘 하루 고깔모자와 케이크 옷을 입고 섬을 돌아다녀요 🥳</p>`:`<div style="text-align:center;font-size:44px">🎂</div><p style="text-align:center">오늘은 <b>${who}</b>의 생일이에요!<br><span class="mute">섬에서 고깔모자 쓴 친구를 찾아 축하 쪽지를 남겨 봐요.</span></p>`,[{t:'닫기',c:'ghost',v:0},{t:'🎵 생일 노래 듣기',v:1}].concat(!mine&&me?[{t:'💌 축하 쪽지',c:'btn gold',v:2}]:[]));
  if(r===1){playBday();confetti()}if(r===2){playBday();sendMsg(B.find(n=>n!==me)||B[0])}}
 async function newsPop(){if(!me||view||!$('#pop').classList.contains('hide'))return;try{if(localStorage.getItem('eco_'+NEWS_V))return;localStorage.setItem('eco_'+NEWS_V,'1')}catch(e){return}
- const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐾 <b>펫</b> — 강아지·고양이·펭귄·바다거북·물범이 나를 따라다녀요 <span class="mute">(옷장)</span></p><p>💼 <b>직업</b> — 미션을 하면 '바다 지킴이' 같은 직업 배지가 열려요 <span class="mute">(옷장)</span></p><p>☀️ <b>태양광 발전소</b> — 지붕에 패널을 달면 매일 베리가 쌓여요 <span class="mute">(집 키우기)</span></p><p>🛋️ <b>집 안 꾸미기</b> — 우리 집에 들어가서 가구를 사고, 친구 집에 놀러 가요 <span class="mute">(우리 집 앞)</span></p><p>🏠 <b>집 키우기</b> — 베리로 우리 집을 반짝이 집, 눈꽃 대저택으로! <span class="mute">(수첩)</span></p><p>🎮 <b>게임</b> — 섬을 돌아다니며 찾아요! ♻️ 분리수거장(해변 섬), 🏖️ 해변 청소 구역(숲 섬 바닷가)</p><p>🎡 <b>행운 룰렛</b> · 🎰 <b>럭키 옷 뽑기</b> — 미션이나 퀴즈를 하면 열려요</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🐾 펫 보러 가기',v:1}]);if(v===1)openCloset()}
+ const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐢 <b>섬 주민 동물들</b> — 거북 할아버지·물범 점박이·펭귄 펭펭·갈매기 끼룩·꽃게 집게씨가 섬을 돌아다녀요. 말을 걸면 퀴즈를 내요! <span class="mute">(맞히면 2베리, 주민마다 하루 한 번)</span></p><p>🌊 <b>바다 건강도</b> — 다 같이 바다를 살리면 쓰레기가 사라지고 물고기·돌고래·거북·고래가 돌아와요 <span class="mute">(오른쪽 위 🌏)</span></p><p>🤝 <b>오늘의 공동 미션</b> — 다 같이 성공하면 모두 5베리! <span class="mute">(미션 게시판 옆 깃발)</span></p><p>🏗️ <b>다 같이 짓는 건물</b> — 베리를 모아 고래 관측소·태양광 발전소를 지어요</p><p>📝 <b>약속의 벽</b> · 📺 <b>축제 전광판</b> — 광장에서 찾아봐요</p><p>📸 <b>선원증 사진</b> · 🖼️ <b>사진첩</b> — 오른쪽 위 📸 버튼</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🌏 우리 섬 목표 보기',v:1}]);if(v===1)open('goals')}
 /* ===== 집 안 꾸미기 ===== */
 const FURN=[['bed','포근한 침대',0,null],['rug','크리스마스 러그',15,null],['table','원목 티 테이블',20,null],['sofa','푹신 소파',30,null],['frame','바다 그림 액자',10,null],['fire','따뜻한 벽난로',40,null],['xtree','방 안 트리',35,null],['aquarium','완도 바다 어항',45,null],
  ['plant','🪴 페트병 화분',10,[['m12'],1,'업사이클링']],['lamp','💡 태양광 램프',20,[['m10'],1,'에너지 절약']],['recycle','♻️ 분리수거함',15,[['m9'],1,'분리배출']],['shelf','📚 환경 책장',25,[['m5','m7','m8'],1,'글 읽기·생각 나누기']]];
@@ -899,7 +900,7 @@ const COOP={'12-15':['beach',100,'다 같이 해변 쓰레기 100개 줍기'],'1
 const COOP_BERRY=5;
 function gameSum(g,date){const per={};D.games.filter(x=>x.game===g&&(!date||x.date===date)).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(x=>{const k=x.crew+'|'+x.date;per[k]=per[k]||[];per[k].push(+x.score||0)});let t=0;Object.values(per).forEach(a=>a.slice(0,2).forEach(v=>t+=g==='beach'?Math.min(40,v):Math.min(200,v)));return t}
 function seaStats(){const beach=gameSum('beach'),sort=gameSum('sort'),ok=okSubs(),plog=ok.filter(s=>s.mis==='m2').length,pl=D.pledges.filter(p=>!p.gone).length,coopDays=Object.keys(COOP).filter(k=>coopProg(k).win).length;
- const pts=beach+Math.floor(sort/10)+ok.length*5+plog*5+pl*5+coopDays*40,co2=ok.reduce((a,s)=>a+(CO2[s.mis]||0),0);
+ const pts=beach+Math.floor(sort/10)+D.npcq.filter(q=>q.ok).length*2+ok.length*5+plog*5+pl*5+coopDays*40,co2=ok.reduce((a,s)=>a+(CO2[s.mis]||0),0);
  return {pts,h:Math.min(1,pts/SEA_GOAL()),beach,sort,ok:ok.length,pl,coopDays,co2,crew:new Set([...ok.map(s=>s.crew),...D.games.map(g=>g.crew)]).size}}
 function seaTop(){const m={};const add=(n,v)=>{if(n)m[n]=(m[n]||0)+v};okSubs().forEach(s=>add(s.crew,s.mis==='m2'?10:5));D.games.forEach(g=>add(g.crew,g.game==='beach'?Math.min(40,+g.score||0)*.5:Math.min(200,+g.score||0)/20));D.pledges.filter(p=>!p.gone).forEach(p=>add(p.crew,5));return Object.entries(m).filter(([n])=>roster().includes(n)).sort((a,b)=>b[1]-a[1])}
 const mmddOf=d=>d.slice(5);
@@ -967,6 +968,35 @@ if(/[?&]board=1/.test(location.search))setTimeout(openFest,1500);
 setInterval(festRefresh,5000);
 
 setInterval(()=>{const e=$('#goalPct');if(e&&D.crew)e.textContent=Math.round(seaStats().h*100)+'%'},3000);
+/* ===== 섬 주민 동물들 ===== */
+const NPCS=[
+ {k:'turtle',n:'거북 할아버지',ic:'🐢',isl:4,x:990,y:665,r:55,c:'#3f8a4a',lines:['허허, 젊은 선원이구먼. 바다 이야기 좀 들어 보겠나?','내가 어릴 적엔 이 바다가 참 맑았지…','비닐봉지만 보면 해파리인 줄 알고 깜짝 놀란다네.'],
+  qs:[['바다거북은 바다에 떠다니는 비닐봉지를 해파리로 착각해 먹기도 한다','O','비닐을 먹으면 배가 막혀 크게 다칠 수 있어. 그래서 비닐 줄이기가 중요하지.'],['페트병은 바다에서 10년이면 다 분해되어 사라진다','X','훨씬 오래 걸려! 수백 년 동안 잘게 부서지며 미세플라스틱이 된단다.'],['크기가 5mm보다 작은 플라스틱 조각을 미세플라스틱이라고 한다','O','너무 작아서 물고기가 먹이로 착각하고 먹기도 하지.'],['바다 쓰레기는 대부분 육지에서 흘러 들어온 것이다','O','길에 버린 쓰레기가 비에 쓸려 강을 타고 바다로 온단다.'],['바닷가에 버린 낚싯줄은 바다 생물 몸에 감겨 다치게 할 수 있다','O','낚싯줄과 그물은 꼭 챙겨 가야 해. 고맙네!'],['해변 쓰레기는 파도가 다 쓸어 가니 줍지 않아도 된다','X','쓸려 간 쓰레기는 바다 속으로 들어갈 뿐이야. 우리가 주워야 하지!']]},
+ {k:'seal',n:'물범 점박이',ic:'🦭',isl:3,x:1055,y:300,r:40,c:'#a9b4bd',lines:['꾸우~ 완도 바다 좋아해?','오늘은 물고기가 별로 안 보여…','등대 불빛 보면서 낮잠 자는 게 최고야!'],
+  qs:[['완도는 전복 양식으로 유명한 곳이다','O','맞아! 완도는 우리나라 전복이 많이 나는 곳이야.'],['미역·다시마 같은 해조류는 바다에서 이산화탄소를 흡수하는 데 도움이 된다','O','바다숲은 바다의 허파 같은 거야!'],['갯벌은 생물이 거의 살지 않는 쓸모없는 땅이다','X','갯벌에는 조개·게·새 등 생물이 가득하고, 바닷물을 깨끗하게 해 줘.'],['물범은 물고기를 잡아먹는 바다 포유류다','O','나도 젖을 먹고 자란 포유류야. 숨은 물 밖에서 쉬지!'],['바닷물 온도가 오르면 바다 생물이 사는 곳이 바뀔 수 있다','O','따뜻해지면 살던 물고기가 떠나고, 다른 생물이 오기도 해.'],['기름이 바다에 흘러도 바다 생물에게는 큰 피해가 없다','X','기름은 깃털과 털에 달라붙고 숨을 막아서 아주 위험해.']]},
+ {k:'penguin',n:'펭귄 펭펭',ic:'🐧',isl:2,x:575,y:165,r:50,c:'#2a2f3a',lines:['여기도 눈이 와서 좋아! 고향 생각 나…','남극 얼음이 자꾸 녹는대. 걱정이야.','같이 퀴즈 할래? 나 퀴즈 엄청 좋아해!'],
+  qs:[['지구 온난화의 주된 원인은 온실가스가 늘어나는 것이다','O','온실가스가 지구를 이불처럼 덮어서 점점 더워지는 거야.'],['북극곰과 펭귄은 둘 다 남극에 산다','X','북극곰은 북극, 펭귄은 주로 남극 쪽에 살아. 만날 일이 없지!'],['이산화탄소는 대표적인 온실가스다','O','화석 연료를 태우면 많이 나와.'],['육지의 빙하가 녹으면 바다 높이(해수면)가 올라갈 수 있다','O','섬이나 바닷가 마을이 위험해질 수 있어.'],['나무는 이산화탄소를 흡수한다','O','그래서 나무를 심는 게 지구를 시원하게 하는 데 도움이 돼!'],['가까운 거리를 차 대신 걸어가면 탄소 배출을 줄일 수 있다','O','걷기 탐험가가 되어 볼래?']]},
+ {k:'gull',n:'갈매기 끼룩',ic:'🐦',isl:0,x:560,y:470,r:70,c:'#ffffff',lines:['끼룩! 과자 봉지 흘리지 마~','분리배출 퀴즈 낼 거야, 준비됐어?','바다 위를 날면 쓰레기가 다 보여, 끼룩…'],
+  qs:[['우유팩은 일반 종이와 따로 모아서 버리는 것이 좋다','O','우유팩은 좋은 종이라 따로 모으면 휴지로 다시 태어나!'],['깨진 유리는 유리병 재활용함에 넣는다','X','깨진 유리는 신문지에 싸서 따로 버려야 다치지 않아.'],['치킨 먹고 남은 뼈는 음식물 쓰레기로 버린다','X','뼈는 동물이 먹을 수 없어서 일반쓰레기로 버려!'],['캔은 내용물을 비우고 분리배출한다','O','헹구면 더 좋아. 깨끗할수록 재활용이 잘 돼!'],['택배 상자는 테이프와 송장을 떼고 버린다','O','테이프·송장은 종이가 아니라서 떼어야 해.'],['페트병 라벨은 그대로 붙여서 버려도 된다','X','라벨을 떼야 투명 페트병이 좋은 재료로 다시 쓰여!']]},
+ {k:'crab',n:'꽃게 집게씨',ic:'🦀',isl:1,x:200,y:640,r:45,c:'#e5484d',lines:['옆으로 옆으로~ 안녕!','우리 집 불은 꼭 끄고 나와!','에너지 아끼는 법, 내가 알려 줄까?'],
+  qs:[['안 쓰는 플러그를 뽑으면 대기전력을 줄일 수 있다','O','꽂혀만 있어도 새는 전기가 있거든!'],['냉장고 문을 오래 열어 두면 전기를 더 많이 쓴다','O','찬 공기가 빠져나가서 다시 차갑게 하느라 힘들어져.'],['에어컨 온도를 낮게 할수록 전기를 덜 쓴다','X','온도를 낮출수록 더 많이 일해서 전기를 더 써!'],['샤워 시간을 줄이면 물과 에너지를 함께 아낄 수 있다','O','물을 데우는 데도 에너지가 많이 들어.'],['일회용 컵보다 텀블러를 여러 번 쓰는 것이 쓰레기를 줄인다','O','텀블러 인증 미션도 잊지 마!'],['빈 교실의 불을 켜 두는 것은 에너지 낭비가 아니다','X','아무도 없으면 꼭 꺼야 해. 집게로 딸깍!']]}
+];
+const NPC_BERRY=2;
+const NPCST={};NPCS.forEach(N=>NPCST[N.k]={x:N.x,y:N.y,tx:N.x,ty:N.y,wait:1+Math.random()*3});
+function npcStep(dt){NPCS.forEach(N=>{const S=NPCST[N.k];const nearMe=Math.hypot(av.x-S.x,av.y-S.y)<55;if(nearMe){S.face=Math.atan2(av.x-S.x,av.y-S.y);S.mv=false;return}
+ if(S.wait>0){S.wait-=dt;S.mv=false;return}const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy);if(d<1.5){S.wait=2+Math.random()*5;S.mv=false;for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,r=Math.random()*N.r,nx=N.x+Math.cos(a)*r,ny=N.y+Math.sin(a)*r*.8;if(islandOf(nx,ny)===N.isl&&!SPOTS.some(s=>Math.hypot(s.x-nx,s.y-ny)<s.r*.6)){S.tx=nx;S.ty=ny;break}}return}
+ const sp=Math.min(d,(N.k==='crab'?14:N.k==='gull'?22:11)*dt);S.x+=dx/d*sp;S.y+=dy/d*sp;S.face=Math.atan2(dx,dy);S.mv=true})}
+const npcAt=(x,y)=>{let b=null,bd=40;NPCS.forEach(N=>{const S=NPCST[N.k],d=Math.hypot(S.x-x,S.y-y);if(d<bd){bd=d;b=N}});return b};
+const npcQ=N=>{const di=Math.floor((Date.now()+9*3600e3)/864e5);return N.qs[di%N.qs.length]};
+const npcDone=(N,n)=>D.npcq.find(q=>q.npc===N.k&&q.crew===(n||me)&&q.date===today());
+async function talkNpc(k){const N=NPCS.find(x=>x.k===k);if(!N)return;
+ if(!me){const r=await pop(`${N.ic} ${N.n}`,`<p style="text-align:center">“${h(N.lines[0])}”</p><p class="mute" style="text-align:center;font-size:13px">선원 확인을 하면 퀴즈를 맞히고 베리를 받을 수 있어요.</p>`,[{t:'닫기',c:'ghost',v:0},{t:'선원 확인하기',v:1}]);if(r===1){afterLogin=null;open('login')}return}
+ const done=npcDone(N),Q=npcQ(N);
+ if(done){note(`${N.ic} ${N.n}`,`<p style="text-align:center">“${done.ok?'오늘 퀴즈 정말 잘 맞혔어! 내일 또 놀러 와~':'괜찮아, 내일은 꼭 맞힐 수 있을 거야!'}”</p><p class="mute" style="text-align:center;font-size:13px">${h(N.lines[1+Math.floor(Math.random()*2)])}</p>`);return}
+ const r=await pop(`${N.ic} ${N.n}의 퀴즈`,`<p style="text-align:center;margin:0 0 6px">“${h(N.lines[0])}”</p><div class="npcQ">${h(Q[0])}</div><p class="mute" style="text-align:center;font-size:12px;margin:6px 0 0">맞으면 O, 틀리면 X! 맞히면 ${NPC_BERRY}베리 (하루 한 번)</p>`,[{t:'⭕ 맞아',c:'btn npcO',v:'O'},{t:'❌ 아니야',c:'btn npcX',v:'X'}]);if(r!=='O'&&r!=='X')return;
+ const ok=r===Q[1];await put('npcq',{id:'NQ'+N.k+ckey(me)+today(),crew:me,npc:N.k,ok,date:today(),ts:Date.now()});
+ if(ok){await put('ledger',{id:'NB'+N.k+ckey(me)+today(),crew:me,amt:NPC_BERRY,reason:`${N.n} 퀴즈 정답`,ts:Date.now()});beep('coin');confetti()}else beep('no');
+ note(ok?`${N.ic} 정답이야! +${NPC_BERRY}베리`:`${N.ic} 아쉬워!`,`<p style="text-align:center"><b>정답: ${Q[1]==='O'?'⭕ 맞아':'❌ 아니야'}</b></p><p style="text-align:center">“${h(Q[2])}”</p>${NPCS.filter(x=>!npcDone(x)&&x.k!==N.k).length?`<p class="mute" style="text-align:center;font-size:12px">섬 곳곳의 다른 주민들도 퀴즈를 기다리고 있어요: ${NPCS.filter(x=>!npcDone(x)&&x.k!==N.k).map(x=>x.ic+' '+x.n).join(', ')}</p>`:''}`);renderPlace()}
 const mailShown=new Set();let mailBusy=false;
 async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
  const L=D.msgs.filter(x=>x.to===me&&!x.read&&!x.hidden&&!mailShown.has(x.id)).sort((a,b)=>a.ts-b.ts);const m=L[0];if(!m)return;
@@ -1133,11 +1163,12 @@ function tick(t){
  if(d>1){const nx=av.x+dx/d*Math.min(sp,d),ny=av.y+dy/d*Math.min(sp,d);if(onIsland(nx,ny)){av.x=nx;av.y=ny}else{let ok=false;const st=Math.min(sp,d),br=BRIDGES.find(([,A,B])=>segD(av.x,av.y,A,B)<20);if(br){const [,A,B]=br,ux=(B[0]-A[0]),uy=(B[1]-A[1]),L=Math.hypot(ux,uy),c=(dx*ux+dy*uy)/(d*L);if(Math.abs(c)>.25){const qx=av.x+ux/L*st*Math.sign(c),qy=av.y+uy/L*st*Math.sign(c);if(onIsland(qx,qy)){av.x=qx;av.y=qy;ok=true}}}if(!ok)for(const [qx,qy] of [[av.x+Math.sign(dx)*st,av.y],[av.x,av.y+Math.sign(dy)*st]])if(onIsland(qx,qy)){av.x=qx;av.y=qy;ok=true;break}if(!ok){av.tx=av.x;av.ty=av.y;av.path=[]}}if(Math.abs(dx)>2)av.face=dx<0?-1:1;$('#me').setAttribute('transform',`translate(${av.x.toFixed(1)} ${av.y.toFixed(1)})`);const f=$('#avf');if(f)f.setAttribute('transform',`scale(${av.face} 1) translate(0 ${(Math.sin(t/70)*2).toFixed(1)})`)}
  else if(av.path&&av.path.length){const f=av.path.shift();av.tx=f[0];av.ty=f[1]}
  else if(av.go){av.go=null;nearCheck(true)}
- nearCheck();if(G3)G3.frame(t,dt);requestAnimationFrame(tick);
+ npcStep(dt);nearCheck();if(G3)G3.frame(t,dt);requestAnimationFrame(tick);
 }
 let near=null;
 const NEAR={deck:60,market:42};
 function nearCheck(force){let n=null;for(const s of SPOTS)if(Math.hypot(s.x-av.x,s.y-av.y)<(NEAR[s.id]||32))n=s;HOUSES.forEach(([x,y],i)=>{if(!n&&roster()[i]!==undefined&&Math.hypot(x-av.x,y+14-av.y)<16)n={id:'house',name:disp(roster()[i])+'의 집',who:roster()[i]}});
+ if(!n){const N=npcAt(av.x,av.y);if(N)n={id:'npc',name:N.n+'에게 말 걸기',k:N.k}}
  if(!n&&G3&&G3.villAt){const v=G3.villAt(av.x,av.y);if(v)n={id:'vill',name:disp(v)+'에게 말 걸기',who:v}}
  const moving=Math.hypot(av.tx-av.x,av.ty-av.y)>1||(av.path&&av.path.length)||Object.values(keys).some(Boolean)||Math.hypot(joyV.x,joyV.y)>.15;
  if(moving){if(shownFor!==null){shownFor=null;near=null;renderPlace()}return}
@@ -1152,6 +1183,7 @@ async function plantHere(){if(!carry||!me)return;const x=av.x,y=av.y;
  await put('plants',{id:uid('p'),crew:me,kind,x:Math.round(x),y:Math.round(y),date:today(),ts:Date.now()});beep('coin');
  note('나무를 심었어요!',`${h(disp(me))}의 ${KINDS[kind]}가 땅에 뿌리를 내렸어요.<br>내일은 조금 더 자라고, 모레는 다 큰 나무가 돼요.`)}
 function placeData(n){
+ if(n.id==='npc'){const N=NPCS.find(x=>x.k===n.k),dn=npcDone(N);return {ic:`<span style="font-size:32px">${N.ic}</span>`,t:N.n,d:'“'+N.lines[Math.floor(Date.now()/5000)%N.lines.length]+'”',a:[[dn?'💬 이야기하기':'❗ 퀴즈 풀기','npc|'+N.k,dn?(dn.ok?'오늘 정답!':'내일 또 도전'):`맞히면 ${NPC_BERRY}베리`]]}}
  if(n.id==='vill'){const L=lineFor(n.who);return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:tdisp(n.who),d:'“'+L[Math.floor(Date.now()/4000)%L.length]+'”'+(specOf(n.who).length?' · '+specOf(n.who).slice(0,2).join(', '):''),a:(isBday(n.who)?[['🎵 생일 노래 틀기','bday|'+n.who,'오늘 생일이에요! 🎂']]:[]).concat(me&&n.who!==me?[['쪽지 보내기','msg|'+n.who,isBday(n.who)?'생일 축하 한마디 남기기':'칭찬이나 응원 한마디']]:[])}}
  if(n.id==='house'){const lit=todayCrew().has(n.who),mine=n.who===me;return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:mine?'우리 집':n.name,d:lit?'오늘 실천해서 창문에 불이 켜졌어요!':mine?'아직 불이 꺼져 있어요. 미션을 하면 불이 켜져요.':'아직 불이 꺼져 있어요.',a:mine?[...(solarDue(me)?[['☀️ 태양광 전기 팔기','solar',`+${solarDue(me)}베리`]]:[]),['🏠 집에 들어가기','room|'+me,'가구 사서 방 꾸미기'],['🏠 집 키우기','house',`지금 Lv.${houseLv(me)} ${HOUSE_LV[houseLv(me)].name}`],['받은 쪽지 보기','cabin',unread()?`새 쪽지 ${unread()}개`:''],['내 수첩 보기','cabin','베리·인증 기록'],['장식 도감','book','내가 모은 장식']]:[['🏠 놀러 가기','room|'+n.who,'친구 방 구경'],...(me?[['우체통에 쪽지 넣기','msg|'+n.who,'응원 한마디']]:[])]}}
  const ok=okSubs().length,st=stageOf(ok);
@@ -1171,7 +1203,7 @@ function placeData(n){
 function renderPlace(){const el=$('#place');const d=near&&!view&&!placeClosed?placeData(near):null;$('#act').classList.add('hide');if(!d){el.classList.add('hide');el.innerHTML='';return}
  el.innerHTML=`<button class="x" id="plX" aria-label="닫기">✕</button><div class="ph"><span class="ic">${d.ic}</span><div><h3>${h(d.t)}</h3><p>${h(d.d)}</p></div></div>${d.extra||''}${d.a.length?`<div class="pa">${d.a.map((x,i)=>`<button data-pact="${h(x[1])}"><span>${h(x[0])}</span><small>${i===0?'<kbd>A</kbd> ':''}${h(x[2])}</small></button>`).join('')}</div>`:''}`;el.classList.remove('hide')}
 function walkTo(x,y,go){av.run=Math.hypot(x-av.x,y-av.y)>200;if(!onIsland(x,y)){let lo=0,hi=1;for(let i=0;i<14;i++){const m=(lo+hi)/2;onIsland(av.x+(x-av.x)*m,av.y+(y-av.y)*m)?lo=m:hi=m}x=av.x+(x-av.x)*lo;y=av.y+(y-av.y)*lo}av.path=route(av.x,av.y,x,y);const f=av.path.shift();av.tx=f[0];av.ty=f[1];av.go=go||null;return;if(!onIsland(x,y)){const a=Math.atan2(y-430,x-635);x=635+Math.cos(a)*440;y=430+Math.sin(a)*280}av.tx=x;av.ty=y;av.go=go||null}
-function handleTap(p){if(view)return;let best=null;for(const s of SPOTS){const d=Math.hypot(s.x-p.x,s.y-(p.y+ (s.id==='deck'?0:-10)));if(d<s.r+20&&(!best||d<best.d))best={s,d}}if(best){const s=best.s;walkTo(s.x+(s.id==='deck'?30:0),s.y+(s.id==='deck'?55:s.id==='market'?-28:22),s.id);return}
+function handleTap(p){if(view)return;{const N=npcAt(p.x,p.y+6);if(N&&Math.hypot(NPCST[N.k].x-p.x,NPCST[N.k].y-p.y)<34){const S=NPCST[N.k];walkTo(S.x,S.y+20);return}}let best=null;for(const s of SPOTS){const d=Math.hypot(s.x-p.x,s.y-(p.y+ (s.id==='deck'?0:-10)));if(d<s.r+20&&(!best||d<best.d))best={s,d}}if(best){const s=best.s;walkTo(s.x+(s.id==='deck'?30:0),s.y+(s.id==='deck'?55:s.id==='market'?-28:22),s.id);return}
  for(let i=0;i<HOUSES.length;i++){const [x,y]=HOUSES[i],n=roster()[i];if(n!==undefined&&Math.hypot(x-p.x,y-p.y)<26){walkTo(x,y+14,n===me?'cabin':{house:n});return}}
  walkTo(p.x,p.y)}
 svg.addEventListener('click',e=>{if(view)return;const p=toSvg(e),g=e.target.closest('[data-go]'),hs=e.target.closest('[data-house]');
@@ -1582,7 +1614,7 @@ function endIntro(){$('#intro').classList.add('hide');LS.set('eco_intro',1)}
 document.addEventListener('click',async e=>{
  const t=e.target,c=s=>t.closest(s);let x;
  if(c('#outBtn')){logout();return}
- if(x=c('[data-pact]')){const [a,b]=x.dataset.pact.split('|');if(a==='msg'){sendMsg(b);return}if(a==='bday'){playBday();confetti();return}if(a==='get'){if(!canSapling())return;carry=b;beep('ok');renderCarry();renderPlace();render();return}if(a==='login'){afterLogin=null;open('login');return}if(a==='house'){openHouse();return}if(a==='gm'){if(!me){afterLogin='game|'+b;open('login');return}open('game',b);return}if(a==='solar'){claimSolar();return}if(a==='don'){donate(b,+x.dataset.pact.split('|')[2]||5);return}if(a==='bvisit'){buildVisit(b);return}if(a==='fest'){if(view)closeSheet();openFest();return}open(a,b);return}
+ if(x=c('[data-pact]')){const [a,b]=x.dataset.pact.split('|');if(a==='msg'){sendMsg(b);return}if(a==='bday'){playBday();confetti();return}if(a==='get'){if(!canSapling())return;carry=b;beep('ok');renderCarry();renderPlace();render();return}if(a==='login'){afterLogin=null;open('login');return}if(a==='house'){openHouse();return}if(a==='gm'){if(!me){afterLogin='game|'+b;open('login');return}open('game',b);return}if(a==='solar'){claimSolar();return}if(a==='don'){donate(b,+x.dataset.pact.split('|')[2]||5);return}if(a==='bvisit'){buildVisit(b);return}if(a==='npc'){talkNpc(b);return}if(a==='fest'){if(view)closeSheet();openFest();return}open(a,b);return}
  if(c('#regBtn')){register();return}
  if(x=c('[data-reply]')){sendMsg(x.dataset.reply);return}
  if(x=c('[data-mhide]')){const m=D.msgs.find(q=>q.id===x.dataset.mhide);if(m)await put('msgs',Object.assign({},m,{hidden:!m.hidden}));return}
@@ -2044,6 +2076,18 @@ function init3D(){
  const starLab=(()=>{const [a,b]=W(540,370);const o={el:lab('star',''),p:new T.Vector3(a,8.6,b),id:'quest'};labs.push(o);return o})();
  const bubs={};['quest','quiz','cabin','nursery'].forEach(id=>{const s=SPOTS.find(z=>z.id===id),[a,b]=W(s.x,s.y);bubs[id]={el:lab('bub',''),p:new T.Vector3(a,{quest:7,quiz:16.8,cabin:8.8,nursery:5.8}[id],b)};labs.push(bubs[id])});
 
+ /* ===== 섬 주민 동물 3D ===== */
+ const NPC3={};
+ NPCS.forEach(N=>{const g=new T.Group();scene.add(g);const body=new T.Group();g.add(body);blob(g,1.3);
+  if(N.k==='gull'){const W2=M(0xffffff),GR=M(0xb8c4cc);add(body,G.sph,W2,0,1.1,0,.5,.45,.75);add(body,G.sph,W2,0,1.6,.5,.34);const bk=add(body,G.cone,M(0xf2c14e),0,1.56,.95,.09,.3,.09);bk.rotation.x=Math.PI/2;[-1,1].forEach(sd=>{add(body,G.sph,MB(0x1e1a18),sd*.16,1.7,.78,.05);const w=add(body,G.sph,GR,sd*.5,1.2,-.05,.12,.3,.6);w.rotation.z=sd*.4;add(body,G.cyl,M(0xf2a23a),sd*.15,.4,0,.05,.6,.05)});add(body,G.sph,M(0x2a2f3a),0,1.15,-.75,.25,.12,.25);add(body,G.cyl,M(0x2f6b9a),0,1.98,.45,.3,.12,.3);add(body,G.cyl,M(0xffffff),0,2.06,.45,.22,.06,.22)}
+  else if(N.k==='crab'){const R2=M(0xe5484d),R3=M(0xc23238);add(body,G.sph,R2,0,.55,0,.75,.38,.6);[-1,1].forEach(sd=>{add(body,G.cyl,R3,sd*.25,.95,.35,.05,.35,.05);add(body,G.sph,MB(0xffffff),sd*.25,1.15,.35,.12);add(body,G.sph,MB(0x1e1a18),sd*.25,1.17,.45,.06);const cl=add(body,G.sph,R2,sd*1.05,.75,.6,.32,.25,.22);cl.rotation.z=sd*.4;add(body,G.cone,R3,sd*1.2,.85,.82,.1,.3,.1).rotation.x=1.3;for(let i=0;i<3;i++){const l=add(body,G.cyl,R3,sd*.8,.3,-.3+i*.28,.05,.55,.05);l.rotation.z=sd*.9}});add(body,G.sph,MB(0xffd84a),0,.95,-.1,.18,.08,.18)}
+  else{makePet(body,N.k);if(N.k==='turtle'){add(body,G.cyl,M(0xe8cf86),0,.95,0,.55,.05,.55);add(body,G.cyl,M(0xe8cf86),0,1.08,0,.3,.22,.3);add(body,G.cyl,M(0xe5484d),0,1.02,0,.31,.06,.31)}else if(N.k==='seal'){add(body,G.tor||G.cyl,M(0x2f9a63),0,.65,.42,.32,.1,.32)}else if(N.k==='penguin'){add(body,G.cyl,M(0xe5484d),0,1.08,0,.36,.12,.36);add(body,G.box,M(0xe5484d),.25,.85,.3,.12,.35,.06)}}
+  g.scale.setScalar(N.k==='crab'?1.9:N.k==='gull'?2.1:2.4);
+  const nm=lab('nm vl npcN',h(N.ic+' '+N.n)),say=lab('say','');const L1={el:nm,p:new T.Vector3(),npc:N.k},L2={el:say,p:new T.Vector3(),npc:N.k};labs.push(L1,L2);NPC3[N.k]={g,body,L1,L2,ph:rnd()*6}});
+ function npcFrame(t){NPCS.forEach((N,i)=>{const S=NPCST[N.k],o=NPC3[N.k];const [a,b]=W(S.x,S.y);o.g.position.set(a,0,b);if(S.face!=null){let d=S.face-o.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.g.rotation.y+=d*.15}
+  o.body.position.y=S.mv?Math.abs(Math.sin(t*(N.k==='crab'?14:8)))*.12:Math.sin(t*2+o.ph)*.03;if(N.k==='crab')o.body.rotation.z=S.mv?Math.sin(t*14)*.08:0;
+  const hgt=N.k==='gull'?5.2:N.k==='crab'?3:N.k==='turtle'?3.4:N.k==='penguin'?4:3;o.L1.p.set(a,hgt,b);o.L2.p.set(a,hgt+2.3,b);
+  const d=Math.hypot(av.x-S.x,av.y-S.y),todo=me&&!npcDone(N);const txt=d<55?(todo?'❗ 퀴즈 하나 낼게!':N.lines[Math.floor(t/6+i)%N.lines.length]):(todo&&d<200&&Math.floor(t/4+i)%3===0?'❗':'');if(o.L2.el.textContent!==txt)o.L2.el.textContent=txt})}
  const v=new T.Vector3();
  function proj(p){v.copy(p).applyMatrix4(cam.matrixWorldInverse);if(v.z>-1)return null;v.y-=K.value*v.z*v.z;v.applyMatrix4(cam.projectionMatrix);return [(v.x+1)/2*VW(),(1-v.y)/2*VH()]}
  const ray=new T.Raycaster(),pl0=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
@@ -2134,17 +2178,17 @@ function init3D(){
   beam.rotation.y=t*.7;if(t-skyAt>2){skyAt=t;applySky()}
   LM.forEach((m,i)=>{const k=.55+.45*Math.sin(t*3+i*2.1);m.color.setRGB(...[[1,.89,.54],[1,.61,.61],[.62,.9,1]][i].map(c=>c*k+.2*(1-k)))});
   starHalo.material.opacity=.6+.3*Math.sin(t*2);starM.rotation.y=Math.sin(t)*.4;
-  foams.forEach(f=>f.scale.setScalar(1+Math.sin(t*1.2)*.015));goalsAnim(t);
+  foams.forEach(f=>f.scale.setScalar(1+Math.sin(t*1.2)*.015));goalsAnim(t);npcFrame(t);
   meLab.p.set(ax,4.6,az);meSay.p.set(ax,4.6,az);{const cm=me&&chatNow(me);const tx=cm?cm.text:'';if(meSay.el.textContent!==tx)meSay.el.textContent=tx}
   Object.entries(vill).forEach(([n,o])=>{const [wx,wz]=W(o.x,o.y);o.p=o.p||new T.Vector3();o.p.set(wx,4.6,wz);const s=proj(o.p),near=Math.hypot(o.x-av.x,o.y-av.y)<180;o.sayT-=dt;{const bf=hasBuff(n),tg=tagOf(n);if(o.bf!==bf||o.tg!==tg){o.bf=bf;o.tg=tg;o.el.innerHTML=(bf?'💪 ':'')+h(tagOf(n)+tdisp(n));o.el.classList.toggle('buff',bf)}}const cm=chatNow(n);if(cm){if(o.say.textContent!==cm.text)o.say.textContent=cm.text;o.say.classList.add('chat')}else{if(o.say.classList.contains('chat')){o.say.classList.remove('chat');o.sayT=-1}if(o.sayT<0){o.sayT=7+rnd()*6;const L=lineFor(n);o.say.textContent=L[Math.floor(rnd()*L.length)]}}const showSay=cm?true:near&&o.sayT>4;if(s){o.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`;o.el.style.display='';o.say.style.display=showSay?'':'none';o.say.style.transform=`translate(${s[0]|0}px,${(s[1]-30)|0}px)`}else{o.el.style.display='none';o.say.style.display='none'}});
   plantLabs.forEach(l=>{const d=Math.hypot(l.pl.x-av.x,l.pl.y-av.y),s=d<70?proj(l.p):null;if(!s){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=Math.min(1,(70-d)/25);l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
- labs.forEach(l=>{const s=proj(l.p);if(!s||!l.el.textContent){l.el.style.display='none';return}let op=1;if(l.id){const sp=SPOTS.find(q=>q.id===l.id),d=Math.hypot(sp.x-av.x,sp.y-av.y);op=Math.max(0,Math.min(1,(260-d)/80))}else if(l.house!==undefined){const [hx,hy]=HOUSES[l.house],d=Math.hypot(hx-av.x,hy-av.y);op=roster()[l.house]===me?1:Math.max(0,Math.min(1,(150-d)/50))}if(op<=0){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=op;l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
+ labs.forEach(l=>{const s=proj(l.p);if(!s||!l.el.textContent){l.el.style.display='none';return}let op=1;if(l.id){const sp=SPOTS.find(q=>q.id===l.id),d=Math.hypot(sp.x-av.x,sp.y-av.y);op=Math.max(0,Math.min(1,(260-d)/80))}else if(l.house!==undefined){const [hx,hy]=HOUSES[l.house],d=Math.hypot(hx-av.x,hy-av.y);op=roster()[l.house]===me?1:Math.max(0,Math.min(1,(150-d)/50))}else if(l.npc){const S=NPCST[l.npc],d=Math.hypot(S.x-av.x,S.y-av.y);op=Math.max(0,Math.min(1,(230-d)/60))}if(op<=0){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=op;l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
   R.render(scene,cam);
  }
  return {portrait:(lk,bg)=>{const cv2=document.createElement('canvas');cv2.width=600;cv2.height=750;const r2=new T.WebGLRenderer({canvas:cv2,antialias:true,preserveDrawingBuffer:true});r2.setSize(600,750,false);const sc=new T.Scene();sc.background=new T.Color(bg||'#cfe8f7');sc.add(new T.HemisphereLight(0xffffff,0xb8c8d4,1.0));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(2,5,8);sc.add(dl);sc.add(new T.AmbientLight(0xffffff,.25));const ch=makeChar(lk);if(ch.pet)ch.pet.visible=false;sc.add(ch.g);const cm=new T.PerspectiveCamera(26,600/750,.1,50);cm.position.set(0,2.2,8.1);cm.lookAt(0,1.95,0);const k0=K.value;K.value=0;r2.render(sc,cm);K.value=k0;const u=cv2.toDataURL('image/png');try{r2.dispose();r2.forceContextLoss()}catch(e){}return u},snap:()=>{frame(performance.now(),0);return R.domElement.toDataURL('image/jpeg',.92)},preview,room:roomView,inRoom:()=>!!IN,inWho:()=>IN&&IN.who,enterRoom,exitRoom,inStep,inTap,inReload,scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
 }
 
-if(location.protocol==='file:')window.__eco={av,walkTo:(...a)=>walkTo(...a),route,onIsland,SPOTS,ISL,BRIDGES,joyV,get G3(){return G3}};
+if(location.protocol==='file:')window.__eco={npc:()=>NPCST,av,walkTo:(...a)=>walkTo(...a),route,onIsland,SPOTS,ISL,BRIDGES,joyV,get G3(){return G3}};
 let G3=null;try{G3=init3D()}catch(err){G3=null;const c=$('#gl');c&&c.remove();$('#map').classList.remove('hide')}
 render();requestAnimationFrame(tick);
 const hv=location.hash.slice(1);if(TITLES[hv]&&hv!=='login')setTimeout(()=>open(hv),50);
