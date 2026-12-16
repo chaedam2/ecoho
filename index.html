@@ -506,7 +506,7 @@ const DEF={
  prompt:'너는 중학교 환경 실천 미션의 사진 확인 도우미야. 미션: {미션}\n인정 기준: {기준}\n사진이 기준에 맞는 실천을 보여 주는지 판단해. 사람 얼굴은 판단에 쓰지 마.\n아래 JSON으로만 답해.\n{"pass": true 또는 false, "reason": "승인자에게 보여 줄 짧은 한 문장"}'
 };
 let cfg=structuredClone(DEF);
-const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[]};
+const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[]};
 let db=null,assets=null,mode='init',cfgReady=false,me=null,role=null,lastAct=Date.now();
 let shopAll=false,qs={mis:null,file:null},mFilter='all',admTab='subs',view=null,afterLogin=null,quizRun=null,sound=false;
 
@@ -570,6 +570,9 @@ const CL_NAME=k=>{const [t,v]=k.split(':');const L=t==='hat'?CL_HATS:t==='top'?C
 const mmdd=()=>{const d=new Date(Date.now()+9*3600e3);return String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
 const isBday=n=>{const d=n&&crewDoc(n);return !!(d&&d.bday&&d.bday===mmdd())};
 const bdays=()=>roster().filter(isBday);
+const livePos=n=>{const p=D.pos.find(q=>q.crew===n);return p&&!p.inr&&Date.now()-p.ts<90000&&p.x!=null?p:null};
+let posSent=null;async function posBeat(){if(!me||!av)return;const inr=!!(G3&&G3.inRoom&&G3.inRoom()),now=Date.now(),L=posSent;if(L&&L.inr===inr&&Math.hypot(av.x-L.x,av.y-L.y)<20&&now-L.ts<30000)return;if(L&&now-L.ts<6000)return;posSent={x:av.x,y:av.y,inr,ts:now};try{await put('pos',{id:'P'+ckey(me),crew:me,x:Math.round(av.x),y:Math.round(av.y),inr,ts:now})}catch(e){}}
+setInterval(posBeat,3000);
 function lookOf(n){if(n&&isBday(n))return Object.assign(lookOf0(n),{hat:'party',top:'cake'});return lookOf0(n)}
 function lookOf0(n){const i=Math.max(0,roster().indexOf(n)),c=HAT[i%HAT.length],d=(n&&crewDoc(n))||{};const def={skin:0,hair:'short',hairC:i%HAIRCS.length,hat:'beanie',hatC:c,top:'sweater',topC:c,scarf:true,glasses:false};if(!n)Object.assign(def,{hatC:'#9fb4c0',topC:'#9fb4c0',hairC:3});return Object.assign(def,d.look||{})}
 const ownedOf=n=>((crewDoc(n)||{}).owned)||[];
@@ -1712,7 +1715,10 @@ function init3D(){
   const legs=[-.22,.22].map(x=>{const l=grp(g,x,.62,0);add(l,G.cap,M(lk.top==='santa'?0xb02a30:0x45566b),0,-.2,0,.17,.22,.17);add(l,G.sph,M(lk.top==='santa'?0x2a2a2a:0x7a4e36),0,-.5,.07,.21,.15,.28);add(l,G.cyl,W2,0,-.36,0,.2,.08,.2);return l});
   const body=grp(g,0,0,0);
   if(lk.top==='parka'){add(body,G.cap,c,0,1.08,0,.6,.36,.54);[.86,1.08,1.3].forEach(y=>add(body,G.tor,cd,0,y,0,.56,.56,.7).rotation.x=Math.PI/2);add(body,G.tor,M(0xf3ead8),0,1.55,0,.42,.42,1.3).rotation.x=Math.PI/2;add(body,G.box,cd,0,1.08,.53,.05,.5,.04)}
-  else if(lk.top==='cake'){add(body,G.cyl,M(0xc98a52),0,.82,0,.6,.26,.54);add(body,G.cyl,M(0xfff6e6),0,.98,0,.61,.08,.55);add(body,G.cyl,M(0xffb3cf),0,1.14,0,.57,.26,.51);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(body,G.sph,M(0xffb3cf),Math.sin(a)*.57,.98,Math.cos(a)*.51,.09,.13,.09);add(body,G.sph,MB(0xe5484d),Math.sin(a)*.4,1.3,Math.cos(a)*.36,.06)}add(body,G.cyl,M(0xfff6e6),0,1.28,0,.5,.05,.45)}
+  else if(lk.top==='cake'){const CR=M(0xfff6e6),PK=M(0xffb3cf),PK2=M(0xff8fb8),RD=MB(0xe5484d),SP=M(0xf4d9a8);
+   [[.5,1.35,.72,SP,PK2,12],[1.18,1.08,.6,PK,CR,10],[1.7,.78,.42,CR,PK2,8]].forEach(([y,r,hh,mt,fr,n],ti)=>{add(body,G.cyl,mt,0,y,0,r,hh,r);add(body,G.cyl,fr,0,y+hh/2,0,r+.04,.09,r+.04);for(let k=0;k<n;k++){const a=k/n*Math.PI*2;add(body,G.sph,fr,Math.sin(a)*(r+.02),y+hh/2-.12,Math.cos(a)*(r+.02),.12,.22,.12);if(ti<2&&k%2===0)add(body,G.sph,RD,Math.sin(a+.25)*(r*.86),y+hh/2+.1,Math.cos(a+.25)*(r*.86),.12)}
+    if(ti===0)for(let k=0;k<18;k++){const a=k/18*Math.PI*2;add(body,G.sph,MB([0xffd84a,0x8fd0f0,0x5fd38d,0xffffff][k%4]),Math.sin(a)*(r+.01),y-.12+((k%3)-1)*.12,Math.cos(a)*(r+.01),.06)}});
+   [[-.62,.3],[.62,.3],[0,-.66],[-.45,-.5],[.45,-.5]].forEach(([x,z],k)=>{add(body,G.cyl,MB([0x6fc3ff,0xffd84a,0xff6fa8,0x5fd38d,0xb39cff][k]),x,2.05,z,.05,.32,.05);add(body,G.sph,MB(0xffb340),x,2.28,z,.06,.1,.06)})}
   else if(lk.top==='santa'){add(body,G.cap,c,0,1.08,0,.54,.35,.48);add(body,G.cyl,W2,0,.8,0,.57,.14,.51);add(body,G.box,W2,0,1.16,.47,.14,.48,.05);add(body,G.cyl,M(0x2a2a2a),0,1.0,0,.56,.1,.5);add(body,G.box,MB(0xf2c14e),0,1.0,.5,.16,.13,.04)}
   else{add(body,G.cap,c,0,1.08,0,.52,.34,.46);add(body,G.cyl,cd,0,.82,0,.54,.14,.48);add(body,G.cyl,W2,0,1.1,0,.535,.07,.475);add(body,G.cyl,W2,0,1.24,0,.5,.07,.45);add(body,G.sph,cd,0,1.0,.45,.05,.05,.03);add(body,G.sph,cd,0,.86,.44,.05,.05,.03)}
   if(lk.scarf){const sc=lk.top==='santa'?M(0x2f9a63):M(0xf2f2f2);add(body,G.tor,sc,0,1.5,0,.4,.4,1).rotation.x=Math.PI/2;const tail=add(body,G.box,sc,.2,1.22,.38,.18,.5,.09);tail.rotation.z=.15;add(body,G.box,cd,.2,1.02,.42,.19,.05,.1)}
@@ -1824,9 +1830,9 @@ function init3D(){
   const hat=JSON.stringify(lookOf(me||null));if(hat!==plHat){if(plC)pl.remove(plC.g);plC=makeChar(lookOf(me||null));pl.add(plC.g);plHat=hat}plC.hold.visible=!!carry;if(carry){plC.arms.forEach(a=>a.rotation.x=-1.1)}
   meLab.el.textContent=me?(hasBuff(me)?'💪 ':'')+tagOf(me)+tdisp(me):'손님 선원';meLab.el.classList.toggle('buff',hasBuff(me));meLab.el.classList.toggle('guest',!me);
   bubs.quiz.el.textContent=me&&!quizDone(me)?'!':'';bubs.quest.el.textContent=me&&!D.subs.some(s=>s.crew===me&&s.date===today())?'!':'';const pc=role?D.subs.filter(s=>s.status==='pending').length:0;bubs.cabin.el.textContent=pc||'';bubs.nursery.el.textContent=canSapling()?'!':'';{const st=stars();starLab.el.innerHTML=st.length?`<b>오늘의 주민</b> ${st.map(x=>h(disp(x.n))).join(' · ')}`:''}
-  const spk=pubChats().filter(m=>Date.now()-m.ts<60000).map(m=>m.from);const want=[...new Set([...spk,...tc])].filter(n=>n!==me&&roster().includes(n)).slice(0,18);
+  const spk=pubChats().filter(m=>Date.now()-m.ts<60000).map(m=>m.from);const live=D.pos.filter(p=>p.crew!==me&&livePos(p.crew)).map(p=>p.crew);const want=[...new Set([...live,...spk,...tc])].filter(n=>n!==me&&roster().includes(n)).slice(0,26);
   Object.keys(vill).forEach(n=>{if(!want.includes(n)||vill[n].lk!==JSON.stringify(lookOf(n))){VG.remove(vill[n].c.g);vill[n].el.remove();vill[n].say.remove();delete vill[n]}});
-  want.forEach((n,i)=>{if(vill[n])return;const c=makeChar(lookOf(n));const a=i/want.length*Math.PI*2;const x=640+Math.cos(a)*150,y=480+Math.sin(a)*95;c.g.position.set(...(([p,q])=>[p,0,q])(W(x,y)));VG.add(c.g);vill[n]={lk:JSON.stringify(lookOf(n)),c,x,y,tx:x,ty:y,wait:rnd()*3,el:lab('nm vl',h(tagOf(n)+tdisp(n))),say:lab('say',''),sayT:rnd()*8}});
+  want.forEach((n,i)=>{if(vill[n])return;const c=makeChar(lookOf(n));const a=i/want.length*Math.PI*2,lp=livePos(n);const x=lp?lp.x:640+Math.cos(a)*150,y=lp?lp.y:480+Math.sin(a)*95;c.g.position.set(...(([p,q])=>[p,0,q])(W(x,y)));VG.add(c.g);vill[n]={lk:JSON.stringify(lookOf(n)),c,x,y,tx:x,ty:y,wait:rnd()*3,el:lab('nm vl',h(tagOf(n)+tdisp(n))),say:lab('say',''),sayT:rnd()*8}});
  }
  function animChar(c,mv,t,dir,dist){if(c.pet)c.pet.position.y=mv?Math.abs(Math.sin(t*9))*.22:Math.abs(Math.sin(t*2))*.04;let step=false;if(mv){const p0=c.ph||0;c.ph=p0+(dist||0)*(av.run?.55:.85);step=Math.floor(c.ph/Math.PI)!==Math.floor(p0/Math.PI);c.mvk=Math.min(1,(c.mvk||0)+.2)}else{c.mvk=Math.max(0,(c.mvk||0)-.15);if(c.mvk===0)c.ph=0}const k=c.mvk,ph=c.ph||0,sw=Math.sin(ph);c.body.position.y=k*Math.pow(Math.abs(Math.cos(ph)),.55)*.2+(1-k)*Math.sin(t*2)*.03;c.body.rotation.z=k*sw*.06;if(c.head)c.head.rotation.z=-k*sw*.05+(1-k)*Math.sin(t*1.3)*.03;c.legs[0].rotation.x=k*sw*.85;c.legs[1].rotation.x=-k*sw*.85;c.arms[0].rotation.x=-k*sw*.6;c.arms[1].rotation.x=k*sw*.6;if(dir!=null){let d=dir-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*.25}return step}
  /* ===== 집 안 (동물의 숲처럼 실제로 들어가는 실내) ===== */
@@ -1879,7 +1885,7 @@ function init3D(){
   pl.position.set(ax,0,az);if(plC&&animChar(plC,mv,t,dir,dd)){footstep(ax,az,plC.g.rotation.y);beep('step')}if(plC&&carry){plC.arms[0].rotation.x=-1.1;plC.arms[1].rotation.x=-1.1}
   fps.forEach(f=>{if(f.life>0){f.life-=dt;f.m.material.opacity=Math.min(.45,f.life/7*.45)}});
   ripT.offset.set(t*.004,t*.006);spM.opacity=.3+.25*Math.sin(t*3.1);
-  Object.values(vill).forEach(o=>{if(o.wait>0){o.wait-=dt;animChar(o.c,false,t+o.x,null,0);return}const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<2){o.wait=2+rnd()*4;const a=rnd()*Math.PI*2,r=70+rnd()*110;const nx=640+Math.cos(a)*r*1.2,ny=480+Math.sin(a)*r*.75;if(islandOf(nx,ny)===0){o.tx=nx;o.ty=ny}return}const s=Math.min(d,24*dt);o.x+=dx/d*s;o.y+=dy/d*s;const [wx,wz]=W(o.x,o.y);o.c.g.position.set(wx,0,wz);animChar(o.c,true,t,Math.atan2(dx,dy),s/10*S)});
+  Object.entries(vill).forEach(([vn,o])=>{const lp=livePos(vn);if(lp){o.tx=lp.x;o.ty=lp.y;if(Math.hypot(o.tx-o.x,o.ty-o.y)>400){o.x=o.tx;o.y=o.ty}o.wait=0}if(o.wait>0){o.wait-=dt;animChar(o.c,false,t+o.x,null,0);return}const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<2){if(lp){animChar(o.c,false,t+o.x,null,0);return}o.wait=2+rnd()*4;const a=rnd()*Math.PI*2,r=70+rnd()*110;const nx=640+Math.cos(a)*r*1.2,ny=480+Math.sin(a)*r*.75;if(islandOf(nx,ny)===0){o.tx=nx;o.ty=ny}return}const s=Math.min(d,(lp?70:24)*dt);o.x+=dx/d*s;o.y+=dy/d*s;const [wx,wz]=W(o.x,o.y);o.c.g.position.set(wx,0,wz);animChar(o.c,true,t,Math.atan2(dx,dy),s/10*S)});
   const asp=VW()/VH(),land=VH()<500&&asp>1.3,z=zoom*(asp<1?1.55:asp<1.3?1.2:land?.85:1);
   const far=Math.min(1,Math.max(0,(zoom-1.6)/3.4));K.value=.0016/Math.max(1,z*z*.8);scene.fog.near=60*z;scene.fog.far=130*z+40;
   camT.lerp(new T.Vector3(Math.max(-62*S,Math.min(50*S,ax))*(1-far)+(-4*S)*far,0,Math.max(-28*S,Math.min(26*S,az))*(1-far)+2*far),.08);cam.position.set(camT.x,(land?27:36)*z,camT.z+(land?44:40)*z);cam.lookAt(camT.x,1.5,camT.z+(land?3:VH()<700?7:5)*z);cam.updateMatrixWorld();
