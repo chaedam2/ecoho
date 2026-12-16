@@ -147,6 +147,7 @@ body.night .lab.hn{background:rgba(30,50,80,.75);color:#cfe0ff}body.night .lab.h
 .gaRar{display:inline-block;background:var(--rc);color:#fff;font-weight:900;border-radius:99px;padding:3px 14px;font-size:14px}.gaIcon{font-size:72px;line-height:1.2;filter:drop-shadow(0 0 14px var(--rc))}.gaName{font-size:22px;font-weight:900;color:var(--rc)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cfFall 2.2s ease-in forwards}@keyframes cfFall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
 .whWrap{position:relative;display:inline-block;margin-top:14px}.whPin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #2a2a33;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#solFloat{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));background:linear-gradient(90deg,#fff6c9,#d9f5e3);border:2px solid #f2cf5b;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:#5a4300;box-shadow:0 4px 12px rgba(120,90,0,.25);animation:svPulse 1.8s ease-in-out infinite;min-height:0}
 #spinFloat{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 64px);background:linear-gradient(90deg,#ffe2f0,#e8ddff);border:2px solid #b39cff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:#4b2fa6;box-shadow:0 4px 12px rgba(90,60,180,.25);animation:svPulse 1.8s ease-in-out infinite;min-height:0}
 .streak{font-size:22px;font-weight:900;color:#e5484d;margin-bottom:10px}
 @media (max-width:460px){#prog{display:none}}
@@ -206,6 +207,7 @@ body.sheetopen #joy{display:none}
 <div id="chatToast" aria-live="polite"></div>
 <button id="svFloat" class="hide" data-svgo="pre"></button>
 <button id="spinFloat" class="hide" data-spin>🎡 오늘의 룰렛 돌리기</button>
+<button id="solFloat" class="hide" data-solar></button>
 <div id="rotate">가로로 돌리면 마을이 더 넓게 보여요</div>
 <button id="act" class="hide"><b>A</b><span id="actT">들어가기</span></button>
 <div id="place" class="hide" role="region" aria-live="polite"></div>
@@ -684,7 +686,7 @@ $('#v-survey').addEventListener('click',async e=>{const b=e.target.closest('[dat
   const bz=+cfg.svBerry||0;if(bz>0)await put('ledger',{id:`SV_${k}_${me}`,crew:me,amt:bz,reason:(k==='pre'?'사전':'사후')+' 설문 참여',ts:Date.now()});
   svAns={};$('#v-survey').dataset.kind='';beep('coin');render();note('고마워요!',bz>0?`${bz}베리를 받았어요. 솔직하게 답해 줘서 고마워요!`:'솔직하게 답해 줘서 고마워요!')}});
 $('#v-survey').addEventListener('input',e=>{const t=e.target.closest('[data-svo]');if(t)svAns[t.dataset.svo]=t.value});
-function svFloatUpd(){spinFloatUpd();const b=$('#svFloat');if(!b)return;const k=svTodo()[0];if(!k||view){b.classList.add('hide');return}b.dataset.svgo=k;b.textContent=`${k==='pre'?'📝 사전':'📮 사후'} 설문하고 ${fmt(cfg.svBerry||0)}베리 받기`;b.classList.remove('hide')}
+function svFloatUpd(){spinFloatUpd();solFloatUpd();const b=$('#svFloat');if(!b)return;const k=svTodo()[0];if(!k||view){b.classList.add('hide');return}b.dataset.svgo=k;b.textContent=`${k==='pre'?'📝 사전':'📮 사후'} 설문하고 ${fmt(cfg.svBerry||0)}베리 받기`;b.classList.remove('hide')}
 async function svNudge(){svFloatUpd();if(!me||view||!$('#pop').classList.contains('hide'))return;const k=svTodo().find(k=>!svNudged[k]);if(!k)return;svNudged[k]=1;
  const v=await pop(k==='pre'?'사전 설문을 부탁해요':'사후 설문이 열렸어요!',`${k==='pre'?'챌린지를 시작하기 전 내 모습을 알려 주세요. 3분이면 돼요.':'2주 동안 무엇이 달라졌는지 알려 주세요.'}<br><b style="color:#b0521c">끝내면 ${fmt(cfg.svBerry||0)}베리를 받아요!</b>`,[{t:'나중에',c:'ghost',v:0},{t:'지금 하기',v:1}]);if(v)open('survey',k)}
 /* ===== 미니게임: 분리수거 대작전 · 바닷가 쓰레기 줍기 ===== */
@@ -724,9 +726,9 @@ function startBeach(){gmStop();const S=$('#v-game');let left=30,score=0,missed=0
  B.addEventListener('pointerdown',ev=>{const e=ev.target.closest('.bt');if(!e||!gm||e.classList.contains('got'))return;if(e.dataset.life){hurt++;score=Math.max(0,score-2);beep('no');e.classList.add('ouch');e.textContent='💦';setTimeout(()=>e.remove(),400)}else{score++;beep('ok');e.classList.add('got');setTimeout(()=>e.remove(),250)}$('#gmS').textContent=score});
  gm={g:'beach',timers:[],t:setInterval(()=>{if(view!=='game'){gmStop();return}left--;const t=$('#gmT');if(t)t.textContent=left;if(left<=0){clearInterval(gm.t);clearInterval(gm.t2);B.querySelectorAll('.bt').forEach(x=>x.remove());gmEnd('beach',score,`<br>주운 쓰레기 ${score+hurt*2}개 · <b>놓친 쓰레기 ${missed}개가 바다로 흘러갔어요</b>${hurt?`<br>바다 생물을 ${hurt}번 건드렸어요 (−${hurt*2}점)`:''}`)}},1000)};
  gm.t2=setInterval(()=>{spawn();if(left<10&&Math.random()<.5)spawn()},780);spawn()}
-const NEWS_V='news_v3';
+const NEWS_V='news_v4';
 async function newsPop(){if(!me||view||!$('#pop').classList.contains('hide'))return;try{if(localStorage.getItem('eco_'+NEWS_V))return;localStorage.setItem('eco_'+NEWS_V,'1')}catch(e){return}
- const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐾 <b>펫</b> — 강아지·고양이·펭귄·바다거북·물범이 나를 따라다녀요 <span class="mute">(옷장)</span></p><p>💼 <b>직업</b> — 미션을 하면 '바다 지킴이' 같은 직업 배지가 열려요 <span class="mute">(옷장)</span></p><p>🛋️ <b>집 안 꾸미기</b> — 우리 집에 들어가서 가구를 사고, 친구 집에 놀러 가요 <span class="mute">(우리 집 앞)</span></p><p>🏠 <b>집 키우기</b> — 베리로 우리 집을 반짝이 집, 눈꽃 대저택으로! <span class="mute">(수첩)</span></p><p>🎮 <b>게임</b> — 분리수거 대작전, 바닷가 쓰레기 줍기 <span class="mute">(아래 메뉴)</span></p><p>🎡 <b>행운 룰렛</b> · 🎰 <b>럭키 옷 뽑기</b> — 미션이나 퀴즈를 하면 열려요</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🎮 게임 하러 가기',v:2},{t:'🐾 펫 보러 가기',v:1}]);if(v===1)openCloset();else if(v===2)open('game')}
+ const v=await pop('🎉 에코호에 새로 생긴 것!',`<div class="newsL"><p>🐾 <b>펫</b> — 강아지·고양이·펭귄·바다거북·물범이 나를 따라다녀요 <span class="mute">(옷장)</span></p><p>💼 <b>직업</b> — 미션을 하면 '바다 지킴이' 같은 직업 배지가 열려요 <span class="mute">(옷장)</span></p><p>☀️ <b>태양광 발전소</b> — 지붕에 패널을 달면 매일 베리가 쌓여요 <span class="mute">(집 키우기)</span></p><p>♻️ <b>분리수거장</b> — 해변 섬에 생겼어요! 게임을 할 수 있어요</p><p>🛋️ <b>집 안 꾸미기</b> — 우리 집에 들어가서 가구를 사고, 친구 집에 놀러 가요 <span class="mute">(우리 집 앞)</span></p><p>🏠 <b>집 키우기</b> — 베리로 우리 집을 반짝이 집, 눈꽃 대저택으로! <span class="mute">(수첩)</span></p><p>🎮 <b>게임</b> — 분리수거 대작전, 바닷가 쓰레기 줍기 <span class="mute">(아래 메뉴)</span></p><p>🎡 <b>행운 룰렛</b> · 🎰 <b>럭키 옷 뽑기</b> — 미션이나 퀴즈를 하면 열려요</p></div>`,[{t:'닫기',c:'ghost',v:0},{t:'🎮 게임 하러 가기',v:2},{t:'🐾 펫 보러 가기',v:1}]);if(v===1)openCloset();else if(v===2)open('game')}
 /* ===== 집 안 꾸미기 ===== */
 const FURN=[['bed','포근한 침대',0,null],['rug','크리스마스 러그',15,null],['table','원목 티 테이블',20,null],['sofa','푹신 소파',30,null],['frame','바다 그림 액자',10,null],['fire','따뜻한 벽난로',40,null],['xtree','방 안 트리',35,null],['aquarium','완도 바다 어항',45,null],
  ['plant','🪴 페트병 화분',10,[['m12'],1,'업사이클링']],['lamp','💡 태양광 램프',20,[['m10'],1,'에너지 절약']],['recycle','♻️ 분리수거함',15,[['m9'],1,'분리배출']],['shelf','📚 환경 책장',25,[['m5','m7','m8'],1,'글 읽기·생각 나누기']]];
@@ -844,7 +846,8 @@ const SPOTS=[
  {id:'cabin',x:530,y:565,name:'베리 은행',r:55},
  {id:'nursery',x:715,y:150,name:'묘목장',r:55},
  {id:'quiz',x:1075,y:240,name:'퀴즈 등대',r:55},
- {id:'market',x:1065,y:705,name:'난파선 상점',r:70}
+ {id:'market',x:1065,y:705,name:'난파선 상점',r:70},
+ {id:'recycle',x:962,y:618,name:'분리수거장',r:55}
 ];
 const HOUSES=[[152,424],[152,548],[84,424],[220,424],[50,486],[118,362],[186,362],[84,548],[220,548],[152,300],[118,610],[186,610],[16,424],[288,424],[-18,486],[50,362],[254,362],[16,548],[288,548],[84,300],[220,300],[50,610],[254,610],[-52,424],[-18,362]];
 const roster=()=>D.crew.filter(c=>(c.pin||c.pinReset)&&!c.gone).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>c.name);
@@ -929,13 +932,14 @@ async function plantHere(){if(!carry||!me)return;const x=av.x,y=av.y;
  note('나무를 심었어요!',`${h(disp(me))}의 ${KINDS[kind]}가 땅에 뿌리를 내렸어요.<br>내일은 조금 더 자라고, 모레는 다 큰 나무가 돼요.`)}
 function placeData(n){
  if(n.id==='vill'){const L=lineFor(n.who);return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:tdisp(n.who),d:'“'+L[Math.floor(Date.now()/4000)%L.length]+'”'+(specOf(n.who).length?' · '+specOf(n.who).slice(0,2).join(', '):''),a:me&&n.who!==me?[['쪽지 보내기','msg|'+n.who,'칭찬이나 응원 한마디']]:[]}}
- if(n.id==='house'){const lit=todayCrew().has(n.who),mine=n.who===me;return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:mine?'우리 집':n.name,d:lit?'오늘 실천해서 창문에 불이 켜졌어요!':mine?'아직 불이 꺼져 있어요. 미션을 하면 불이 켜져요.':'아직 불이 꺼져 있어요.',a:mine?[['🏠 집에 들어가기','room|'+me,'가구 사서 방 꾸미기'],['🏠 집 키우기','house',`지금 Lv.${houseLv(me)} ${HOUSE_LV[houseLv(me)].name}`],['받은 쪽지 보기','cabin',unread()?`새 쪽지 ${unread()}개`:''],['내 수첩 보기','cabin','베리·인증 기록'],['장식 도감','book','내가 모은 장식']]:[['🏠 놀러 가기','room|'+n.who,'친구 방 구경'],...(me?[['우체통에 쪽지 넣기','msg|'+n.who,'응원 한마디']]:[])]}}
+ if(n.id==='house'){const lit=todayCrew().has(n.who),mine=n.who===me;return {ic:`<span style="display:grid">${face(hatOf(n.who),40)}</span>`,t:mine?'우리 집':n.name,d:lit?'오늘 실천해서 창문에 불이 켜졌어요!':mine?'아직 불이 꺼져 있어요. 미션을 하면 불이 켜져요.':'아직 불이 꺼져 있어요.',a:mine?[...(solarDue(me)?[['☀️ 태양광 전기 팔기','solar',`+${solarDue(me)}베리`]]:[]),['🏠 집에 들어가기','room|'+me,'가구 사서 방 꾸미기'],['🏠 집 키우기','house',`지금 Lv.${houseLv(me)} ${HOUSE_LV[houseLv(me)].name}`],['받은 쪽지 보기','cabin',unread()?`새 쪽지 ${unread()}개`:''],['내 수첩 보기','cabin','베리·인증 기록'],['장식 도감','book','내가 모은 장식']]:[['🏠 놀러 가기','room|'+n.who,'친구 방 구경'],...(me?[['우체통에 쪽지 넣기','msg|'+n.who,'응원 한마디']]:[])]}}
  const ok=okSubs().length,st=stageOf(ok);
  if(n.id==='deck')return {ic:ICO.deck,t:'트리 광장',d:`${st+1}단계 · ${cfg.stages[st].n} · 장식 ${ok}개`,a:[['트리와 선물 상자 보기','deck','다음 선물까지 확인'],['오늘의 질문 보기','quest|m7','생각 나누기 미션']]};
  if(n.id==='nursery'){const pd=me&&plantedToday(me);return {ic:ICO.nursery,t:'묘목장',d:!me?'선원 확인을 하면 묘목을 받을 수 있어요.':carry?`${KINDS[carry]} 묘목을 들고 있어요. 빈터로 가서 심어요!`:pd?'오늘은 이미 나무를 심었어요. 내일 또 와요!':didToday(me)?'오늘 실천했으니 묘목 1그루를 받을 수 있어요.':'오늘 미션을 인증하면 묘목을 받을 수 있어요.',a:canSapling()?[['동백나무 묘목 받기','get|camellia','완도의 꽃'],['전나무 묘목 받기','get|fir','크리스마스 나무'],['소나무 묘목 받기','get|pine','사계절 푸른 나무']]:(!me?[['선원 확인하기','login','']]:(!didToday(me)&&!pd?[['미션 하러 가기','quest','인증하면 묘목']]:[])),extra:`<p style="margin:10px 0 0;font-size:13px">지금까지 섬에 심은 나무 <b>${D.plants.length}그루</b></p>`}}
  if(n.id==='quest'){const done=me&&D.subs.some(s=>s.crew===me&&s.date===today()),st=stars();return {ic:ICO.quest,t:'미션 게시판',d:done?'오늘도 인증했어요! 다른 미션도 할 수 있어요.':'실천을 인증하면 베리와 트리 장식을 받아요.',extra:`<div class="poster"><span class="tag wait">오늘의 주민</span>${st.length?`<div class="stars">${st.map(x=>`<span>${face(hatOf(x.n),40)}<b>${h(disp(x.n))}</b></span>`).join('')}</div><small>오늘 미션·퀴즈·나무 심기를 가장 열심히 한 선원이에요!</small>`:'<small>아직 비어 있어요. 오늘 첫 번째 주민이 되어 볼까요?</small>'}</div>`,a:[['오늘의 미션 인증하기','quest',`미션 ${cfg.missions.length}개${activeReqs().length?` · 선생님 의뢰 ${activeReqs().length}개`:''}`],['생각 나누기','quest|m7','오늘의 질문'],['환경 글 읽기','quest|m5','오늘의 읽을거리']]}}
  if(n.id==='quiz'){const z=me&&quizDone(me);return {ic:ICO.quiz,t:'퀴즈 등대',d:z?`오늘 퀴즈 완료 · ${z.score}/${z.n} 정답`:`오늘 ${quizCount()}문제(새 문제 ${todayNew().length}개) · 맞히면 문제당 ${cfg.quizBerry}베리`,a:[[z?'오늘 결과 보기':'환경 퀴즈 풀기','quiz',z?'':'바로 베리 지급']]}}
  if(n.id==='cabin')return {ic:ICO.cabin,t:'베리 은행',d:me?`${me}의 베리 ${fmt(bal(me))}`:'선원 확인을 하면 지갑을 볼 수 있어요.',a:[['내 지갑·베리 내역','cabin',''],['아나바다 물품 맡기기','cabin|reg','상점에 올리기'],['은행장·선장 창구','admin','승인과 관리']]};
+ if(n.id==='recycle'){const L=gmBest('sort').slice(0,1),B=gmBest('beach').slice(0,1);return {ic:'<span style="font-size:30px">♻️</span>',t:'분리수거장',d:`오늘의 분리수거왕 ${L.length?disp(L[0][0])+' '+L[0][1]+'점':'아직 없어요'} · 줍기왕 ${B.length?disp(B[0][0])+' '+B[0][1]+'개':'아직 없어요'}`,a:[['♻️ 분리수거 대작전','gm|sort','40초 · 첫 판 최대 5베리'],['🏖️ 바닷가 쓰레기 줍기','gm|beach','30초 · 첫 판 최대 5베리']]}}
  if(n.id==='market'){const L=D.items.filter(i=>i.status==='listed'&&(+i.stock||0)>0),bx=L.filter(i=>i.type==='box').length;return {ic:ICO.market,t:'난파선 상점',d:`물건 ${L.length-bx}종 · 랜덤박스 ${bx}개`,a:[['상점 구경하기','market',''],['랜덤박스 사기','market|box','베리로 사서 바로 열기']]}}
  return null}
 function renderPlace(){const el=$('#place');const d=near&&!view&&!placeClosed?placeData(near):null;$('#act').classList.add('hide');if(!d){el.classList.add('hide');el.innerHTML='';return}
@@ -1140,9 +1144,19 @@ const GACHA=[['hat:flower','꽃핀','일반',30],['hat:ribbon','리본','일반'
 const GA_COST=15,GA_DUP=5,RCOL={'일반':'#5f9ea0','레어':'#7b5cd6','전설':'#e0a100'};
 const pickW=L=>{let t=L.reduce((a,x)=>a+x[x.length-1],0),r=Math.random()*t;for(const x of L){r-=x[x.length-1];if(r<=0)return x}return L[L.length-1]};
 const CAPSULE='<svg viewBox="0 0 120 140" width="120" height="140"><rect x="22" y="96" width="76" height="34" rx="8" fill="#e5484d"/><circle cx="60" cy="56" r="44" fill="#dff3ff" stroke="#9cc9e0" stroke-width="4"/><circle cx="44" cy="52" r="12" fill="#ff8fb1"/><circle cx="70" cy="44" r="12" fill="#ffd84a"/><circle cx="62" cy="72" r="12" fill="#8fd0f0"/><circle cx="82" cy="64" r="10" fill="#b39cff"/><rect x="50" y="104" width="20" height="10" rx="3" fill="#7a1f22"/></svg>';
+const SOL_COST=50,SOL_DAY=3,SOL_MAX=3,SOL_REQ=['m10'];
+const solarOk=n=>D.subs.some(x=>x.crew===n&&x.status==='ok'&&SOL_REQ.includes(x.mis));
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const solarDue=n=>{const c=crewDoc(n)||{};if(!c.solar)return 0;const last=c.solarClaim;if(!last)return SOL_DAY;const d=dayDiff(last,today());return d<=0?0:Math.min(SOL_MAX,d)*SOL_DAY};
+async function claimSolar(){if(!me)return;const amt=solarDue(me);if(!amt){note('☀️ 태양광 발전소','오늘 만든 전기는 이미 팔았어요. 내일 또 받아요!');return}const id='SOL'+ckey(me)+today();if(D.ledger.some(l=>l.id===id))return;await put('ledger',{id,crew:me,amt,reason:'태양광 전기 판매',ts:Date.now()});await put('crew',Object.assign({},crewDoc(me),{solarClaim:today()}));beep('coin');confetti();note('☀️ 전기를 팔았어요!',`지붕 위 태양광 패널이 만든 깨끗한 전기로 <b style="color:#1f8a4c">${amt}베리</b>를 벌었어요!${amt>SOL_DAY?'<br><span class="mute">지난 며칠 동안 모인 전기까지 함께 팔았어요 (최대 3일치)</span>':''}<br><span class="mute">태양광은 석탄처럼 온실가스를 내지 않아요 🌍</span>`)}
+async function installSolar(){if(!me)return;const c=crewDoc(me)||{};if(c.solar)return;if(!solarOk(me)){note('🔒 아직 설치할 수 없어요','에너지 절약 미션(플러그 뽑기·불 끄기)을 1번 인증받으면 태양광 패널을 달 수 있어요!');return}if(bal(me)<SOL_COST){note('베리가 부족해요',`${SOL_COST}베리가 필요해요. 지금 ${fmt(bal(me))}베리가 있어요.`);return}
+ const ok=await pop('☀️ 태양광 패널 달기',`우리 집 지붕에 태양광 패널을 달아요.<br><b>${SOL_COST}베리</b>를 쓰면 <b>매일 ${SOL_DAY}베리</b>씩 전기를 팔 수 있어요!<br><span class="mute" style="font-size:13px">안 받은 날은 최대 ${SOL_MAX}일치까지 모여요. 약 17일이면 본전!</span>`,[{t:'취소',c:'ghost',v:0},{t:`${SOL_COST}베리로 달기`,v:1}]);if(!ok)return;
+ await put('ledger',{id:'SOLB'+ckey(me),crew:me,amt:-SOL_COST,reason:'태양광 패널 설치',ts:Date.now()});await put('crew',Object.assign({},crewDoc(me),{solar:true,solarSince:today(),solarClaim:''}));beep('coin');confetti();note('☀️ 설치 완료!',`지붕에 태양광 패널이 생겼어요. 오늘 만든 전기 ${SOL_DAY}베리부터 바로 받을 수 있어요!`)}
+function solFloatUpd(){const b=$('#solFloat');if(!b)return;const amt=me&&!view?solarDue(me):0;b.classList.toggle('hide',!amt);if(amt)b.textContent=`☀️ 태양광 전기 팔기 +${amt}베리`;let top=64;['#svFloat','#spinFloat','#solFloat'].forEach(id=>{const e=$(id);if(e&&!e.classList.contains('hide')){e.style.top=`calc(max(12px,env(safe-area-inset-top)) + ${top}px)`;top+=46}})}
 async function openHouse(){if(!me){afterLogin=null;open('login');return}const L=houseLv(me),nx=HOUSE_LV[L+1];
  const stars=i=>'🏠'.repeat(i);
- const v=await pop('🏠 내 집 키우기',`<div style="text-align:left"><p style="margin:0 0 8px">지금 우리 집: <b>Lv.${L} ${HOUSE_LV[L].name}</b> ${stars(L)}</p>${[2,3].map(i=>`<div class="card" style="margin:0 0 8px;${i<=L?'background:#eef8f0;border:2px solid #9fd8b0':i===L+1?'background:#fff7e6;border:2px solid #f2cf5b':'opacity:.6'}"><b>Lv.${i} ${HOUSE_LV[i].name}</b> ${i<=L?'<span class="tag ok">완료</span>':`<span class="pr" style="color:#b0521c;font-weight:800">${HOUSE_LV[i].cost}베리</span>`}<p class="mute" style="margin:4px 0 0;font-size:13px">${HOUSE_LV[i].desc}</p></div>`).join('')}<p class="mute" style="font-size:13px;margin:4px 0 0">내 베리: ${fmt(bal(me))} · 커진 집은 친구들 화면에도 보여요!</p></div>`,[{t:'닫기',c:'ghost',v:0},...(nx?[{t:`Lv.${L+1}로 키우기 (${nx.cost}베리)`,v:1}]:[])]);
+ const v=await pop('🏠 내 집 키우기',`<div style="text-align:left"><p style="margin:0 0 8px">지금 우리 집: <b>Lv.${L} ${HOUSE_LV[L].name}</b> ${stars(L)}</p>${[2,3].map(i=>`<div class="card" style="margin:0 0 8px;${i<=L?'background:#eef8f0;border:2px solid #9fd8b0':i===L+1?'background:#fff7e6;border:2px solid #f2cf5b':'opacity:.6'}"><b>Lv.${i} ${HOUSE_LV[i].name}</b> ${i<=L?'<span class="tag ok">완료</span>':`<span class="pr" style="color:#b0521c;font-weight:800">${HOUSE_LV[i].cost}베리</span>`}<p class="mute" style="margin:4px 0 0;font-size:13px">${HOUSE_LV[i].desc}</p></div>`).join('')}${(()=>{const c=crewDoc(me)||{};return `<div class="card" style="margin:6px 0 8px;background:#f2fbf5;border:2px solid #9fd8b0"><b>☀️ 태양광 패널</b> ${c.solar?'<span class="tag ok">설치됨</span>':`<span style="color:#b0521c;font-weight:800">${SOL_COST}베리</span>`}<p class="mute" style="margin:4px 0 6px;font-size:13px">${c.solar?`매일 ${SOL_DAY}베리씩 전기를 팔아요. ${solarDue(me)?`지금 받을 수 있는 전기 ${solarDue(me)}베리!`:'오늘 몫은 받았어요.'}`:solarOk(me)?`지붕에 달면 매일 ${SOL_DAY}베리씩 쌓여요 (최대 ${SOL_MAX}일치)`:'🔒 에너지 절약 미션을 1번 인증받으면 달 수 있어요'}</p></div>`})()}<p class="mute" style="font-size:13px;margin:4px 0 0">내 베리: ${fmt(bal(me))} · 커진 집은 친구들 화면에도 보여요!</p></div>`,[{t:'닫기',c:'ghost',v:0},...(!(crewDoc(me)||{}).solar&&solarOk(me)?[{t:`☀️ 패널 달기 (${SOL_COST}베리)`,v:2}]:[]),...(solarDue(me)?[{t:`☀️ 전기 팔기 +${solarDue(me)}`,v:3}]:[]),...(nx?[{t:`Lv.${L+1}로 키우기 (${nx.cost}베리)`,v:1}]:[])]);
+ if(v===2){installSolar();return}if(v===3){claimSolar();return}
  if(!v||!nx)return;if(bal(me)<nx.cost){note('베리가 부족해요',`${nx.cost}베리가 필요해요. 지금 ${fmt(bal(me))}베리가 있어요.`);return}
  await put('ledger',{id:'H'+ckey(me)+(L+1),crew:me,amt:-nx.cost,reason:`집 키우기 Lv.${L+1}`,ts:Date.now()});await put('crew',Object.assign({},crewDoc(me),{houseLv:L+1}));beep('coin');confetti();note('🎉 집이 커졌어요!',`우리 집이 '${nx.name}'(으)로 바뀌었어요. 섬에서 확인해 봐요!`)}
 async function openGacha(){if(!me){afterLogin=null;open('login');return}
@@ -1170,7 +1184,7 @@ async function openSpin(){if(!me){afterLogin=null;open('login');return}
  if(prize==='t')await addTix(me,1,'행운 룰렛','T'+id);else if(prize>0)await put('ledger',{id:'SP'+id,crew:me,amt:prize,reason:'행운 룰렛',ts:Date.now()});
  const seg=360/WHEEL.length,rot=360*6+(360-(idx+.5)*seg);
  await pop('🎡 오늘의 행운 룰렛',`<div style="text-align:center"><div class="whWrap"><div class="whPin"></div><div id="whSpin" style="transition:transform 3.4s cubic-bezier(.15,.85,.25,1);display:inline-block">${wheelSVG()}</div></div><p id="whRes" class="mute" style="min-height:24px;font-weight:700">빙글빙글...</p></div>`,[{t:'확인',v:1}],el=>{beep('step');requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=el.querySelector('#whSpin');if(w)w.style.transform=`rotate(${rot}deg)`}));setTimeout(()=>{const r=el.querySelector('#whRes');if(!r)return;r.className='';r.innerHTML=prize===0?'아쉽게 꽝! 내일 또 도전해요 😆':prize==='t'?'<b style="color:#b0521c;font-size:20px">🎟️ 옷 뽑기권 당첨!</b><br><span class="mute">옷장이나 상점에서 럭키 뽑기에 써요</span>':`<b style="color:#1f8a4c;font-size:20px">🍓 ${prize}베리 당첨!</b>`;if(prize==='t'||prize>=5)confetti();beep(prize?'coin':'no')},3600)});render()}
-function spinFloatUpd(){const b=$('#spinFloat');if(!b)return;const on=canSpin()&&!view;b.classList.toggle('hide',!on);b.style.top=($('#svFloat')&&!$('#svFloat').classList.contains('hide'))?'calc(max(12px,env(safe-area-inset-top)) + 110px)':''}
+function spinFloatUpd(){const b=$('#spinFloat');if(!b)return;const on=canSpin()&&!view;b.classList.toggle('hide',!on);}
 const chalBest=()=>{const m={};D.quiz.filter(z=>z.challenge&&z.date===today()).forEach(z=>{m[z.crew]=Math.max(m[z.crew]||0,+z.score||0)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 function startChallenge(){const bank=quizBank();if(!bank.length)return;const q=bank[Math.floor(Math.random()*bank.length)];quizRun={mode:'chal',used:new Set([q.q]),qs:[Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>Math.random()-.5)})],i:0,ans:[]};renderQuiz()}
 function chalNext(){const bank=quizBank();let pool=bank.filter(q=>!quizRun.used.has(q.q));if(!pool.length){quizRun.used=new Set();pool=bank}const q=pool[Math.floor(Math.random()*pool.length)];quizRun.used.add(q.q);quizRun.qs.push(Object.assign({},q,{opts:q.ox?q.opts:[...q.opts].sort(()=>Math.random()-.5)}));quizRun.i++;renderQuiz()}
@@ -1342,7 +1356,7 @@ function endIntro(){$('#intro').classList.add('hide');LS.set('eco_intro',1)}
 document.addEventListener('click',async e=>{
  const t=e.target,c=s=>t.closest(s);let x;
  if(c('#outBtn')){logout();return}
- if(x=c('[data-pact]')){const [a,b]=x.dataset.pact.split('|');if(a==='msg'){sendMsg(b);return}if(a==='get'){if(!canSapling())return;carry=b;beep('ok');renderCarry();renderPlace();render();return}if(a==='login'){afterLogin=null;open('login');return}if(a==='house'){openHouse();return}open(a,b);return}
+ if(x=c('[data-pact]')){const [a,b]=x.dataset.pact.split('|');if(a==='msg'){sendMsg(b);return}if(a==='get'){if(!canSapling())return;carry=b;beep('ok');renderCarry();renderPlace();render();return}if(a==='login'){afterLogin=null;open('login');return}if(a==='house'){openHouse();return}if(a==='gm'){if(!me){afterLogin='game';open('login');return}open('game');setTimeout(()=>b==='sort'?startSort():startBeach(),150);return}if(a==='solar'){claimSolar();return}open(a,b);return}
  if(c('#regBtn')){register();return}
  if(x=c('[data-reply]')){sendMsg(x.dataset.reply);return}
  if(x=c('[data-mhide]')){const m=D.msgs.find(q=>q.id===x.dataset.mhide);if(m)await put('msgs',Object.assign({},m,{hidden:!m.hidden}));return}
@@ -1362,6 +1376,8 @@ document.addEventListener('click',async e=>{
  if(c('#zOut')){if(G3)G3.zoom(1);return}
  if(c('#inBtn')){afterLogin=null;open('login');return}
  if(x=c('[data-gmstart]')){x.dataset.gmstart==='sort'?startSort():startBeach();return}
+ if(c('[data-solar]')){claimSolar();return}
+ if(c('[data-solinst]')){installSolar();return}
  if(c('[data-myroom]')){open('room',me);return}
  if(c('[data-spin]')){openSpin();return}
  if(c('[data-house]')&&!c('svg')){openHouse();return}
@@ -1567,8 +1583,9 @@ function init3D(){
   const tr=grp(lv3,-2.1,0,1.2);add(tr,G.cyl,M(0x7a4e2c),0,.3,0,.12,.6,.12);[[1.1,.9,.95],[1.6,.7,.75],[2.05,.48,.55]].forEach(([y,r,h])=>add(tr,G.cone,MT(0x2f7a4a,'needle',1),0,y,0,r,h,r));add(tr,G.sph,MB(0xffd84a),0,2.45,0,.12);
   const sm=grp(lv3,2.2,0,.6);add(sm,G.sph,M(0xffffff),0,.4,0,.42);add(sm,G.sph,M(0xffffff),0,.98,0,.3);add(sm,G.sph,MB(0x1e1a18),-.1,1.05,.27,.04);add(sm,G.sph,MB(0x1e1a18),.1,1.05,.27,.04);const nz=add(sm,G.cone,M(0xf2a23a),0,.98,.36,.05,.18,.05);nz.rotation.x=Math.PI/2;add(sm,G.tor,M(0xe5484d),0,.75,0,.28,.28,.6).rotation.x=Math.PI/2;
   const st=grp(lv3,0,4.0,.2);add(st,G.sph,MB(0xffd84a),0,0,0,.18,.18,.12);for(let q=0;q<5;q++){const a=q/5*Math.PI*2,c=add(st,G.cone,MB(0xffd84a),Math.sin(a)*.22,Math.cos(a)*.22,0,.1,.2,.07);c.rotation.z=-a}
+  const sol=grp(g,0,0,0);{const pn=grp(sol,.55,2.95,.55);pn.rotation.x=-.62;add(pn,G.box,MB(0x223a6b),0,0,0,1.5,.07,.95);for(let q=-1;q<=1;q++)add(pn,G.box,MB(0x6f8fc7),q*.5,.04,0,.03,.02,.92);add(pn,G.box,MB(0x6f8fc7),0,.04,0,1.48,.02,.03)}sol.visible=false;
   lv2.visible=lv3.visible=false;
-  houseObjs.push({g,w:[w1,w2],glow,flag,lv2,lv3,lv:1})});
+  houseObjs.push({g,w:[w1,w2],glow,flag,lv2,lv3,lv:1,sol})});
 
  /* notice board */
  {const [a,b]=W(540,370),g=grp(scene,a,0,b);g.rotation.y=.35;blob(g,3);[-1.7,1.7].forEach(dx=>add(g,G.cyl,M(0x7a4e2c),dx,1.6,0,.16,3.2,.16));add(g,G.box,MT(0x9a6438,'wood',1),0,2.9,0,4.4,2.6,.3);add(g,G.box,M(0xc58b55),0,2.9,.12,3.9,2.1,.1);
@@ -1601,6 +1618,11 @@ function init3D(){
   const bg=grp(g,0,11.2,0);const bm=new T.Mesh(new T.ConeGeometry(2.6,18,24,1,true).translate(0,-9,0).rotateZ(Math.PI/2),curve(new T.MeshBasicMaterial({color:0xfff2a8,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})));bg.add(bm);return bg})();
 
  /* bank */
+ {const [a,b]=W(962,618),g=grp(scene,a,0,b);g.rotation.y=-.35;blob(g,4.4);add(g,G.box,M(0xcfd6db),0,.15,0,7.2,.3,4.6);
+  [[0x4aa3df,'P'],[0xc9965a,'C'],[0x8f99a3,'M'],[0x5fbf8f,'G'],[0xc58bd6,'V'],[0x6b6b6b,'T']].forEach(([c],i)=>{const x=-2.75+i*1.1,bn=grp(g,x,.3,-.6);add(bn,G.box,M(c),0,.75,0,.95,1.5,.95);add(bn,G.box,M(new T.Color(c).multiplyScalar(.75).getHex()),0,1.55,0,1.02,.14,1.02);add(bn,G.box,MB(0xffffff),0,1.0,.49,.5,.32,.02)});
+  [-3.4,3.4].forEach(x=>add(g,G.cyl,M(0x7a8a96),x,1.9,-1.2,.1,3.8,.1));add(g,G.box,MT(0x2f9a63,'shingle',2,1),0,3.85,-.9,7.4,.18,2.4).rotation.x=.12;
+  const sg=grp(g,0,4.5,-.2);add(sg,G.box,M(0xffffff),0,0,0,2.6,.9,.12);add(sg,G.tor,MB(0x2f9a63),0,0,.08,.3,.3,.4);
+  add(g,G.box,M(0xffd84a),2.3,.55,1.4,.9,.5,.6);add(g,G.sph,M(0x4aa3df),-2.3,.55,1.5,.35);add(g,G.cyl,MB(0xbfe6f7),-1.6,.6,1.5,.18,.6,.18)}
  {const [a,b]=W(530,565),g=grp(scene,a,0,b);g.rotation.y=.5;blob(g,4.6);add(g,G.box,M(0xd9cfc0),0,.2,0,7.4,.4,5.2);add(g,G.box,MT(0xf8efe0,'brick',2,1),0,2,-.2,6.2,3.2,4);
   [-2.4,-.9,.9,2.4].forEach(x=>{add(g,G.cyl,M(0xffffff),x,2,2.1,.3,3.2,.3);add(g,G.box,M(0xffffff),x,.5,2.1,.75,.2,.75)});
   add(g,G.box,M(0xffffff),0,3.75,2.1,6.4,.3,.6);
@@ -1721,8 +1743,8 @@ function init3D(){
  /* labels */
  const LB=$('#labels');const lab=(cls,html)=>{const d=document.createElement('div');d.className='lab '+cls;d.innerHTML=html;LB.appendChild(d);return d};
  const labs=[];
- const spotMid=SPOTS.map(s=>{const [a,b]=W(s.x,s.y);return [s,new T.Vector3(a,{deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2}[s.id]*.45,b)]});
- SPOTS.forEach(s=>{const [a,b]=W(s.x,s.y),hy={deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2}[s.id];labs.push({el:lab('sign',h(s.name)),p:new T.Vector3(a,hy,b),id:s.id})});
+ const spotMid=SPOTS.map(s=>{const [a,b]=W(s.x,s.y);return [s,new T.Vector3(a,{deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5}[s.id]*.45,b)]});
+ SPOTS.forEach(s=>{const [a,b]=W(s.x,s.y),hy={deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5}[s.id];labs.push({el:lab('sign',h(s.name)),p:new T.Vector3(a,hy,b),id:s.id})});
  HOUSES.forEach(([x,y],i)=>{const [a,b]=W(x,y);labs.push({el:lab('hn',''),p:new T.Vector3(a,.2,b+1.9),house:i})});
  const meLab={el:lab('nm',''),p:new T.Vector3()};labs.push(meLab);const meSay={el:lab('say mine',''),p:new T.Vector3()};labs.push(meSay);
  const starLab=(()=>{const [a,b]=W(540,370);const o={el:lab('star',''),p:new T.Vector3(a,8.6,b),id:'quest'};labs.push(o);return o})();
@@ -1750,7 +1772,7 @@ function init3D(){
    ok.slice(0,140).forEach((s,i)=>{const [Rr,H,yc]=TI[i%4===3?Math.floor(r()*3):i%4],f=.12+r()*.55,rad=Rr*(1-f)+.18,a=r()*Math.PI*2;const m=add(ornG,G.sph,M(parseInt(misColor(s.mis).slice(1),16)),Math.cos(a)*rad,yc-H/2+f*H,Math.sin(a)*rad,.36);add(ornG,G.sph,MB(0xffffff),m.position.x*1.01-.1,m.position.y+.12,m.position.z*1.01+.1,.08)});
    lightG.visible=st>=1;giftG.visible=st>=3;starG.visible=st>=4;starOff.visible=st<4}
   syncPlants();if(plC)plC.hold.visible=!!carry;
-  const tc=todayCrew(),RS=roster();houseObjs.forEach((o,i)=>{o.g.visible=RS[i]!==undefined;{const L=RS[i]!==undefined?houseLv(RS[i]):1;if(o.lv!==L){o.lv=L;o.lv2.visible=L>=2;o.lv3.visible=L>=3;o.g.scale.setScalar(L===3?1.3:L===2?1.15:1)}}const n=RS[i],lit=n!==undefined&&tc.has(n);o.w.forEach(w=>w.material=lit?MB(0xffd86b):M(0x9fb4c0));o.glow.visible=lit;o.flag.visible=n!==undefined&&n===me});
+  const tc=todayCrew(),RS=roster();houseObjs.forEach((o,i)=>{o.g.visible=RS[i]!==undefined;o.sol.visible=RS[i]!==undefined&&!!(crewDoc(RS[i])||{}).solar;{const L=RS[i]!==undefined?houseLv(RS[i]):1;if(o.lv!==L){o.lv=L;o.lv2.visible=L>=2;o.lv3.visible=L>=3;o.g.scale.setScalar(L===3?1.3:L===2?1.15:1)}}const n=RS[i],lit=n!==undefined&&tc.has(n);o.w.forEach(w=>w.material=lit?MB(0xffd86b):M(0x9fb4c0));o.glow.visible=lit;o.flag.visible=n!==undefined&&n===me});
   labs.forEach(l=>{if(l.house!==undefined){const n=roster()[l.house];l.el.textContent=n===undefined?'':disp(n);l.el.classList.toggle('lit',n!==undefined&&tc.has(n))}});
   const hat=JSON.stringify(lookOf(me||null));if(hat!==plHat){if(plC)pl.remove(plC.g);plC=makeChar(lookOf(me||null));pl.add(plC.g);plHat=hat}plC.hold.visible=!!carry;if(carry){plC.arms.forEach(a=>a.rotation.x=-1.1)}
   meLab.el.textContent=me?(hasBuff(me)?'💪 ':'')+tagOf(me)+tdisp(me):'손님 선원';meLab.el.classList.toggle('buff',hasBuff(me));meLab.el.classList.toggle('guest',!me);
