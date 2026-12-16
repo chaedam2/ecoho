@@ -815,20 +815,44 @@ async function takeSnap(){if(snapping||!G3||!G3.snap)return;snapping=true;try{if
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);x.drawImage(img,pad,pad,vw*k,vh*k);
  x.textAlign='center';x.textBaseline='middle';labs.forEach(l=>{const fs=Math.round((l.say?12:13)*k);x.font=`800 ${fs}px "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;const tw=x.measureText(l.t).width+fs*1.2,th=fs*1.8,lx=pad+l.x*k,ly=pad+l.y*k;x.fillStyle=l.say?'rgba(255,255,255,.96)':'rgba(255,255,255,.9)';x.beginPath();x.roundRect(lx-tw/2,ly-th/2,tw,th,th/2);x.fill();x.fillStyle='#24323d';x.fillText(l.t,lx,ly+1)});
  const d=new Date(Date.now()+9*3600e3),ds=`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`;x.fillStyle='#2f6b4f';x.font=`900 ${Math.round(19*k)}px "Pretendard","Apple SD Gothic Neo",sans-serif`;x.textAlign='left';x.fillText('🎄 에코호 크리스마스 항해',pad,H-foot/2);x.textAlign='right';x.fillStyle='#7a8a94';x.font=`700 ${Math.round(14*k)}px "Pretendard","Apple SD Gothic Neo",sans-serif`;x.fillText(`${me?disp(me)+' · ':''}${ds} · 군외중`,W-pad,H-foot/2);
- const out=c.toDataURL('image/jpeg',.88),fn=`ecoho_${d.getUTCMonth()+1}${String(d.getUTCDate()).padStart(2,'0')}_${Date.now()%100000}.jpg`;
- const r=await pop('📸 찰칵!',`<img src="${out}" alt="찍은 사진" style="width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)"><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><a class="btn ghost" href="${out}" download="${fn}" style="text-decoration:none;display:inline-flex;align-items:center">💾 내 기기에 저장</a></div><p class="mute" style="text-align:center;font-size:12px;margin:6px 0 0">휴대폰에서 저장이 안 되면 사진을 꾹 눌러 저장해요.${me?' 사진첩에 올리면 모두가 볼 수 있어요 (하루 첫 사진 +2베리)':''}</p>`,[{t:'닫기',c:'ghost',v:0}].concat(me?[{t:'🖼️ 사진첩에 올리기',v:1}]:[]));
- if(r===1){const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));const id=await upload(blob);if(!id){note('올리기 실패','사진을 올리지 못했어요. 잠시 뒤 다시 해 봐요.');return}
-  await put('album',{id:'A'+Date.now().toString(36)+ckey(me),crew:me,photo:id,ts:Date.now(),date:today(),inr:!!(G3.inRoom&&G3.inRoom()),likes:[]});
-  const lid='AL'+ckey(me)+today();if(!D.ledger.some(l=>l.id===lid)){await put('ledger',{id:lid,crew:me,amt:2,reason:'사진첩 첫 사진',ts:Date.now()});beep('coin')}
-  confetti();open('album')}}
+ await showPhoto(c,'snap')}
  catch(e){console.error(e);document.body.classList.remove('snapping');const cd=$('#snapCD');if(cd)cd.remove();note('사진을 못 찍었어요','잠시 뒤 다시 해 봐요.')}finally{snapping=false}}
 function renderAlbum(){const S=$('#v-album'),A=D.album.filter(a=>a.photo).sort((a,b)=>b.ts-a.ts);
  S.innerHTML=`<div class="card" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><div><b>📸 모두의 사진첩</b><div class="mute" style="font-size:13px">섬 오른쪽 위 📸 버튼으로 찍어서 올려요</div></div><button class="btn" data-snap>📸 사진 찍기</button></div>`+(A.length?`<div class="alGrid">${A.map(a=>{const L=a.likes||[],mine=me&&L.includes(me);return `<figure class="alItem"><img src="${imgSrc(a.photo)}" alt="${h(disp(a.crew))}의 사진" loading="lazy" data-alview="${h(a.id)}"><figcaption><span>${h(tagOf(a.crew)+tdisp(a.crew))}</span><span>${me?`<button class="alLike ${mine?'on':''}" data-allike="${h(a.id)}">${mine?'❤️':'🤍'} ${L.length}</button>`:`❤️ ${L.length}`}${(me===a.crew||role)?`<button class="alDel" data-aldel="${h(a.id)}" aria-label="사진 지우기">🗑️</button>`:''}</span></figcaption></figure>`}).join('')}</div>`:'<div class="empty">아직 사진이 없어요. 첫 사진의 주인공이 되어 봐요!</div>')}
 async function albumClick(e){const t=e.target;let b;
- if(t.closest('[data-snap]')){takeSnap();return}
+ if(t.closest('[data-snap]')){photoMenu();return}
  if(b=t.closest('[data-alview]')){const a=D.album.find(x=>x.id===b.dataset.alview);if(a)pop(`${disp(a.crew)}의 사진`,`<img src="${imgSrc(a.photo)}" alt="" style="width:100%;border-radius:12px"><p class="mute" style="text-align:center;margin:6px 0 0">${new Date(a.ts).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</p>`,[{t:'닫기',v:0}]);return}
  if(b=t.closest('[data-allike]')){if(!me)return;const a=D.album.find(x=>x.id===b.dataset.allike);if(!a)return;const L=a.likes||[];await put('album',Object.assign({},a,{likes:L.includes(me)?L.filter(n=>n!==me):[...L,me]}));beep('step');renderAlbum();return}
  if(b=t.closest('[data-aldel]')){const a=D.album.find(x=>x.id===b.dataset.aldel);if(!a||!(me===a.crew||role))return;const ok=await pop('사진을 지울까요?','지운 사진은 되돌릴 수 없어요.',[{t:'취소',c:'ghost',v:0},{t:'지우기',v:1}]);if(!ok)return;await put('album',Object.assign({},a,{photo:null,gone:true}));renderAlbum()}}
+/* ===== 증명사진 · 선원증 ===== */
+const ID_BG=['#cfe8f7','#fde2e4','#e3f4e1','#fff1c9','#e9e1ff','#ffffff'];let idBg=0;
+function fitText(x,t,maxW){while(x.measureText(t).width>maxW&&t.length>1)t=t.slice(0,-1);return t}
+async function makeIdCard(n){const lk=lookOf(n),url=G3.portrait(lk,ID_BG[idBg]);const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
+ const W=1000,H=620,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#fffdf7';x.beginPath();x.roundRect(0,0,W,H,34);x.fill();
+ x.fillStyle='#2f6b4f';x.beginPath();x.roundRect(0,0,W,96,[34,34,0,0]);x.fill();
+ x.fillStyle='#fff';x.font=`900 38px ${F}`;x.textBaseline='middle';x.fillText('⚓ 에코호 선원증',40,50);x.textAlign='right';x.font=`700 20px ${F}`;x.fillStyle='#d8f0e2';x.fillText('군외중 지속가능발전 동아리',W-40,50);x.textAlign='left';
+ const px=44,py=128,pw=330,ph=412;x.save();x.beginPath();x.roundRect(px,py,pw,ph,18);x.clip();x.drawImage(img,px,py,pw,ph);x.restore();x.strokeStyle='#d6dde2';x.lineWidth=3;x.beginPath();x.roundRect(px,py,pw,ph,18);x.stroke();
+ const j=jobOf(n),pet=(CL_PETS.find(p=>p[0]===lk.pet)||[])[1],ok=okSubs().filter(s=>s.crew===n).length,d=new Date(Date.now()+9*3600e3);
+ const rows=[['닉네임',disp(n)],['직업',j?j[1]+' '+j[2]:'견습 선원'],['실천 미션',ok+'개 인증'],['함께하는 펫',pet&&lk.pet!=='none'?pet:'아직 없어요'],['발급일',`${d.getUTCFullYear()}. ${d.getUTCMonth()+1}. ${d.getUTCDate()}.`]];
+ let y=150;rows.forEach(([k,v],i)=>{x.fillStyle='#7a8a94';x.font=`700 20px ${F}`;x.fillText(k,420,y);x.fillStyle='#24323d';x.font=`900 ${i===0?40:28}px ${F}`;x.fillText(fitText(x,v,540),420,y+(i===0?40:34));y+=i===0?100:76});
+ if(isBday(n)){x.font=`900 26px ${F}`;x.fillStyle='#e5484d';x.fillText('🎂 오늘 생일!',780,150)}
+ x.fillStyle='#eef6f1';x.beginPath();x.roundRect(40,H-62,W-80,40,20);x.fill();x.fillStyle='#2f6b4f';x.font=`800 19px ${F}`;x.textAlign='center';x.fillText('🌏 이 선원은 바다와 지구를 지키는 실천을 약속합니다',W/2,H-41);x.textAlign='left';
+ return c}
+async function showPhoto(c,kind){const out=c.toDataURL('image/jpeg',.9),d=new Date(Date.now()+9*3600e3),fn=`ecoho_${kind}_${d.getUTCMonth()+1}${String(d.getUTCDate()).padStart(2,'0')}_${Date.now()%100000}.jpg`;
+ const bgs=kind==='id'?`<div style="display:flex;gap:6px;justify-content:center;margin-top:8px;align-items:center"><span class="mute" style="font-size:12px">배경색</span>${ID_BG.map((b,i)=>`<button class="sw" data-idbg="${i}" aria-pressed="${i===idBg}" style="background:${b};border:2px solid #cfd8dd"></button>`).join('')}</div>`:'';
+ const r=await pop(kind==='id'?'🪪 선원증 증명사진':'📸 찰칵!',`<img src="${out}" alt="찍은 사진" style="width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)">${bgs}<div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><a class="btn ghost" href="${out}" download="${fn}" style="text-decoration:none;display:inline-flex;align-items:center">💾 내 기기에 저장</a></div><p class="mute" style="text-align:center;font-size:12px;margin:6px 0 0">휴대폰에서 저장이 안 되면 사진을 꾹 눌러 저장해요.${me?' 사진첩에 올리면 모두가 볼 수 있어요 (하루 첫 사진 +2베리)':''}</p>`,[{t:'닫기',c:'ghost',v:0}].concat(me?[{t:'🖼️ 사진첩에 올리기',v:1}]:[]));
+ if(r==='bg')return showPhoto(await makeIdCard(me),'id');
+ if(r===1){const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));const id=await upload(blob);if(!id){note('올리기 실패','사진을 올리지 못했어요. 잠시 뒤 다시 해 봐요.');return}
+  await put('album',{id:'A'+Date.now().toString(36)+ckey(me),crew:me,photo:id,ts:Date.now(),date:today(),kind,likes:[]});
+  const lid='AL'+ckey(me)+today();if(!D.ledger.some(l=>l.id===lid)){await put('ledger',{id:lid,crew:me,amt:2,reason:'사진첩 첫 사진',ts:Date.now()});beep('coin')}
+  confetti();open('album')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-idbg]');if(!b||!popR)return;idBg=+b.dataset.idbg;popR('bg')},true);
+async function photoMenu(){if(!G3||!G3.portrait)return takeSnap();if(view)closeSheet();
+ const r=await pop('📸 어떤 사진을 찍을까요?','<p style="text-align:center;margin:0">🪪 <b>증명사진</b>은 내 캐릭터를 정면에서 찍어 <b>선원증</b>으로 만들어 줘요.<br>🏝️ <b>풍경 사진</b>은 지금 보이는 섬을 친구들과 함께 찍어요.</p>',[{t:'🏝️ 풍경 사진',c:'ghost',v:2},{t:'🪪 증명사진',v:1}]);
+ if(r===2)return takeSnap();if(r!==1)return;if(!me){afterLogin=null;open('login');return}
+ const fl=document.createElement('div');fl.id='snapFlash';document.body.appendChild(fl);beep('coin');setTimeout(()=>fl.remove(),450);
+ try{await showPhoto(await makeIdCard(me),'id')}catch(e){console.error(e);note('사진을 못 찍었어요','잠시 뒤 다시 해 봐요.')}}
 const mailShown=new Set();let mailBusy=false;
 async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
  const L=D.msgs.filter(x=>x.to===me&&!x.read&&!x.hidden&&!mailShown.has(x.id)).sort((a,b)=>a.ts-b.ts);const m=L[0];if(!m)return;
@@ -1451,7 +1475,7 @@ document.addEventListener('click',async e=>{
  if(c('#plantHere')){plantHere();return}
  if(c('#dropSap')){carry=null;renderCarry();render();return}
  if(c('#plX')){placeClosed=true;renderPlace();return}
- if(c('#snapBtn')){takeSnap();return}if(c('#albumBtn')){open('album');return}
+ if(c('#snapBtn')){photoMenu();return}if(c('#albumBtn')){open('album');return}
  if(c('#zIn')){if(G3)G3.zoom(-1);return}
  if(c('#zOut')){if(G3)G3.zoom(1);return}
  if(c('#inBtn')){afterLogin=null;open('login');return}
@@ -1936,7 +1960,7 @@ function init3D(){
  labs.forEach(l=>{const s=proj(l.p);if(!s||!l.el.textContent){l.el.style.display='none';return}let op=1;if(l.id){const sp=SPOTS.find(q=>q.id===l.id),d=Math.hypot(sp.x-av.x,sp.y-av.y);op=Math.max(0,Math.min(1,(260-d)/80))}else if(l.house!==undefined){const [hx,hy]=HOUSES[l.house],d=Math.hypot(hx-av.x,hy-av.y);op=roster()[l.house]===me?1:Math.max(0,Math.min(1,(150-d)/50))}if(op<=0){l.el.style.display='none';return}l.el.style.display='';l.el.style.opacity=op;l.el.style.transform=`translate(${s[0]|0}px,${s[1]|0}px)`});
   R.render(scene,cam);
  }
- return {snap:()=>{frame(performance.now(),0);return R.domElement.toDataURL('image/jpeg',.92)},preview,room:roomView,inRoom:()=>!!IN,inWho:()=>IN&&IN.who,enterRoom,exitRoom,inStep,inTap,inReload,scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
+ return {portrait:(lk,bg)=>{const cv2=document.createElement('canvas');cv2.width=600;cv2.height=750;const r2=new T.WebGLRenderer({canvas:cv2,antialias:true,preserveDrawingBuffer:true});r2.setSize(600,750,false);const sc=new T.Scene();sc.background=new T.Color(bg||'#cfe8f7');sc.add(new T.HemisphereLight(0xffffff,0xb8c8d4,1.0));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(2,5,8);sc.add(dl);sc.add(new T.AmbientLight(0xffffff,.25));const ch=makeChar(lk);if(ch.pet)ch.pet.visible=false;sc.add(ch.g);const cm=new T.PerspectiveCamera(26,600/750,.1,50);cm.position.set(0,2.2,8.1);cm.lookAt(0,1.95,0);const k0=K.value;K.value=0;r2.render(sc,cm);K.value=k0;const u=cv2.toDataURL('image/png');try{r2.dispose();r2.forceContextLoss()}catch(e){}return u},snap:()=>{frame(performance.now(),0);return R.domElement.toDataURL('image/jpeg',.92)},preview,room:roomView,inRoom:()=>!!IN,inWho:()=>IN&&IN.who,enterRoom,exitRoom,inStep,inTap,inReload,scr:(x,y)=>{const [a,b]=W(x,y),q=ndcC(new T.Vector3(a,0,b));return [(q.x+1)/2*VW(),(1-q.y)/2*VH()]},villAt:(x,y)=>{let b=null,bd=26;Object.entries(vill).forEach(([n,o])=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b=n}});return b},sync,frame,pick,zoom:d=>{zoom=Math.min(5.6,Math.max(.65,zoom*(d>0?1.35:1/1.35)))}};
 }
 
 if(location.protocol==='file:')window.__eco={av,walkTo:(...a)=>walkTo(...a),route,onIsland,SPOTS,ISL,BRIDGES,joyV,get G3(){return G3}};
