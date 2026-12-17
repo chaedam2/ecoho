@@ -190,6 +190,7 @@ body.snapping .hud,body.snapping #dock,body.snapping #inBar,body.snapping #inDra
 @media (max-width:600px){.fBig{grid-column:1/-1}#fest{padding:60px 16px 30px}}
 .npcQ{background:#f3f8fb;border-radius:14px;padding:14px;font-size:17px;font-weight:800;text-align:center;line-height:1.5;word-break:keep-all}.npcO{background:#2f7fd6!important}.npcX{background:#e5484d!important}.lab.npcN{background:#fff7e0;border:2px solid #eab23a}
 .seg{display:inline-flex;background:#eef3f6;border-radius:99px;padding:3px}.seg button{min-height:32px;padding:4px 12px;border-radius:99px;background:none;border:0;font-weight:800;font-size:13px;color:var(--mute)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ohBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.ohBar input{flex:1;min-width:120px;min-height:36px}.ohT{width:100%;border-collapse:collapse;font-size:13px}.ohT th,.ohT td{padding:6px 5px;border-bottom:1px solid #eef2f4;text-align:left;vertical-align:middle}.ohT th{color:var(--mute);font-size:12px}
+#newVer{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:150;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .gmCard{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.gmIc{font-size:44px;line-height:1}
 .gmTop{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin-bottom:10px}.gmTop b{font-size:20px}.gmCombo{color:#e5484d;font-weight:900}
 .sortStage{position:relative;height:190px;display:grid;place-items:center;background:linear-gradient(#eaf6fb,#fff);border-radius:20px;margin-bottom:12px;overflow:hidden}
@@ -1011,6 +1012,16 @@ function ordHistHTML(){const when=o=>ohTab==='done'?(o.doneTs||o.ts):(o.refundTs
 document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closest('[data-oh]')){ohTab=b.dataset.oh;render();return}if(b=t.closest('[data-ohday]')){ohDay=b.dataset.ohday;render();return}
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
+/* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
+const BUILD='b1797479258';
+function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
+function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
+let pendingReload=false;
+async function checkBuild(){if(BUILD==='dev'||location.protocol==='file:')return;try{const t=await fetch(location.pathname+'?bv='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){pendingReload=true;if(safeToReload())hardReload();else if(!$('#newVer')){const d=document.createElement('button');d.id='newVer';d.className='btn gold';d.textContent='✨ 새 버전이 있어요! 눌러서 새로고침';d.onclick=hardReload;document.body.appendChild(d)}}}catch(e){}}
+setInterval(checkBuild,90000);setTimeout(checkBuild,8000);
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000&&safeToReload())hardReload();else checkBuild()});
+addEventListener('pageshow',e=>{if(e.persisted)hardReload()});
+setInterval(()=>{if(pendingReload&&safeToReload())hardReload()},5000);
 const mailShown=new Set();let mailBusy=false;
 async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').classList.contains('hide'))return;
  const L=D.msgs.filter(x=>x.to===me&&!x.read&&!x.hidden&&!mailShown.has(x.id)).sort((a,b)=>a.ts-b.ts);const m=L[0];if(!m)return;
