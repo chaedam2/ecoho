@@ -191,6 +191,10 @@ body.snapping .hud,body.snapping #dock,body.snapping #inBar,body.snapping #inDra
 .npcQ{background:#f3f8fb;border-radius:14px;padding:14px;font-size:17px;font-weight:800;text-align:center;line-height:1.5;word-break:keep-all}.npcO{background:#2f7fd6!important}.npcX{background:#e5484d!important}.lab.npcN{background:#fff7e0;border:2px solid #eab23a}
 .seg{display:inline-flex;background:#eef3f6;border-radius:99px;padding:3px}.seg button{min-height:32px;padding:4px 12px;border-radius:99px;background:none;border:0;font-weight:800;font-size:13px;color:var(--mute)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ohBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.ohBar input{flex:1;min-width:120px;min-height:36px}.ohT{width:100%;border-collapse:collapse;font-size:13px}.ohT th,.ohT td{padding:6px 5px;border-bottom:1px solid #eef2f4;text-align:left;vertical-align:middle}.ohT th{color:var(--mute);font-size:12px}
 #newVer{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:150;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.wsWrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:flex-start}.wsGrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(92vw,440px);aspect-ratio:1;background:#fff;border-radius:18px;padding:0;box-shadow:0 4px 14px rgba(20,60,80,.15);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.wsC{display:grid;place-items:center;font-weight:900;font-size:clamp(15px,4.4vw,22px);color:#1f2f3a;position:relative;z-index:2;pointer-events:none}.wsCaps{position:absolute;inset:0;z-index:1;pointer-events:none}.wsCap{position:absolute;border-radius:99px;opacity:.75;display:none;pointer-events:none}.wsCaps .wsCap{display:block}.wsLive{z-index:1}
+.wsList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;width:min(92vw,440px)}.wsW{background:#f3f6f8;border-radius:12px;padding:6px 8px;text-align:center}.wsW b{display:block;font-size:15px;letter-spacing:1px}.wsW small{font-size:12px;color:var(--mute)}.wsW.ok{background:#e6f7ea}.wsW.ok b{text-decoration:line-through;color:#2f9a63}
+.wsBanner{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(.3);background:linear-gradient(#8b5cf6,#6d28d9);color:#fff;font-size:clamp(38px,9vw,64px);font-weight:900;padding:14px 46px;border-radius:14px;box-shadow:0 10px 30px rgba(80,30,160,.45);opacity:0;pointer-events:none;z-index:250;transition:all .35s cubic-bezier(.2,1.6,.4,1);letter-spacing:1px}.wsBanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .gmCard{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.gmIc{font-size:44px;line-height:1}
 .gmTop{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin-bottom:10px}.gmTop b{font-size:20px}.gmCombo{color:#e5484d;font-weight:900}
 .sortStage{position:relative;height:190px;display:grid;place-items:center;background:linear-gradient(#eaf6fb,#fff);border-radius:20px;margin-bottom:12px;overflow:hidden}
@@ -748,16 +752,42 @@ const SORT_ITEMS=[
  ['🍾','빈 유리 음료병','glass','뚜껑은 따로 떼고 유리병으로!'],['🫙','헹군 유리 잼병','glass','안을 헹구고 라벨은 떼면 좋아요.'],
  ['🍿','과자 봉지','vinyl','과자 봉지는 비닐류예요. 털어서 버려요.'],['🍜','라면 봉지','vinyl','라면 봉지도 비닐류!'],['🛍️','깨끗한 비닐봉지','vinyl','이물질이 없으면 비닐류로 재활용돼요.'],
  ['🧾','영수증','trash','영수증은 감열지라 종이가 아니라 일반쓰레기예요!'],['🪥','칫솔','trash','칫솔은 여러 재질이 섞여서 일반쓰레기예요.'],['🧻','사용한 휴지','trash','휴지는 재활용이 안 돼서 일반쓰레기예요.'],['🍕','기름 밴 피자 상자 바닥','trash','기름이 밴 종이는 재활용이 어려워 일반쓰레기예요.'],['💔','깨진 유리','trash','깨진 유리는 신문지에 싸서 일반쓰레기로 버려요.'],['🧊','아이스팩 젤','trash','젤은 하수구가 아니라 일반쓰레기로! 수거함이 있으면 거기에 내요.'],['😷','쓴 마스크','trash','마스크는 일반쓰레기예요. 끈은 잘라서 버려요.']];
+/* ===== 영어 단어 찾기 (Word Search) ===== */
+const WS_WORDS=[['TREE','나무'],['OCEAN','바다'],['EARTH','지구'],['WATER','물'],['PLASTIC','플라스틱'],['RECYCLE','재활용하다'],['ENERGY','에너지'],['SOLAR','태양의'],['WIND','바람'],['GREEN','초록색'],['PLANET','행성'],['CLEAN','깨끗한'],['REUSE','다시 쓰다'],['REDUCE','줄이다'],['NATURE','자연'],['FOREST','숲'],['TRASH','쓰레기'],['WHALE','고래'],['TURTLE','거북'],['CLIMATE','기후'],['CARBON','탄소'],['PAPER','종이'],['BOTTLE','병'],['PLANT','식물'],['SAVE','아끼다'],['WASTE','낭비'],['FISH','물고기'],['SUN','태양'],['ISLAND','섬'],['BEACH','해변']];
+const WS_N=10,WS_K=7,WS_COL=['#5fd3f0','#ff8fb1','#ffd84a','#7ee08a','#b39cff','#ffa94d','#6aa8ff'];
+function wsBuild(){for(let tries=0;tries<60;tries++){const pick=[...WS_WORDS].sort(()=>Math.random()-.5).filter(w=>w[0].length<=WS_N).slice(0,WS_K);const G=Array.from({length:WS_N},()=>Array(WS_N).fill('')),pos=[];let ok=true;
+  for(const [w] of pick){let placed=false;for(let t=0;t<200&&!placed;t++){const [dr,dc]=[[0,1],[1,0],[1,1],[-1,1]][Math.floor(Math.random()*4)];const L=w.length;const r0=dr===-1?L-1+Math.floor(Math.random()*(WS_N-L+1)):Math.floor(Math.random()*(WS_N-(dr?L-1:0))),c0=Math.floor(Math.random()*(WS_N-(dc?L-1:0)));let fit=true;for(let i=0;i<L;i++){const r=r0+dr*i,c=c0+dc*i;if(r<0||r>=WS_N||c>=WS_N||(G[r][c]&&G[r][c]!==w[i])){fit=false;break}}if(!fit)continue;for(let i=0;i<L;i++)G[r0+dr*i][c0+dc*i]=w[i];pos.push({w,r0,c0,dr,dc});placed=true}if(!placed){ok=false;break}}
+  if(!ok)continue;const AB='ABCDEFGHIJKLMNOPRSTUWY';for(let r=0;r<WS_N;r++)for(let c=0;c<WS_N;c++)if(!G[r][c])G[r][c]=AB[Math.floor(Math.random()*AB.length)];return {G,words:pick,pos}}}
+function startWord(hard){gmStop();const S=$('#v-game'),B=wsBuild();const found=new Set();const t0=Date.now();let sel=null;gm={t:setInterval(()=>{const e=$('#wsT');if(e)e.textContent=Math.floor((Date.now()-t0)/1000)},500),word:1};
+ S.innerHTML=`<div class="gmTop"><span>⏱ <b id="wsT">0</b>초</span><span>찾은 단어 <b id="wsF">0</b>/${WS_K}</span><span>${hard?'🔥 도전 모드':'🙂 쉬움 모드'}</span></div>
+ <div class="wsWrap"><div class="wsGrid" id="wsGrid" style="--n:${WS_N}"><div class="wsCaps" id="wsCaps"></div>${B.G.map((row,r)=>row.map((ch,c)=>`<div class="wsC" data-r="${r}" data-c="${c}">${ch}</div>`).join('')).join('')}<div class="wsCap wsLive" id="wsLive"></div></div>
+ <div class="wsList">${B.words.map(([w,k])=>`<div class="wsW" data-w="${w}"><b>${hard?'?'.repeat(w.length):w}</b><small>${k}</small></div>`).join('')}</div></div>
+ <div style="text-align:center;margin-top:10px"><button class="ghost" id="wsQuit">그만하기</button></div><div class="wsBanner" id="wsBan">AWESOME!</div>`;
+ const grid=$('#wsGrid');const cellAt=e=>{const R=grid.getBoundingClientRect(),cs=R.width/WS_N;const c=Math.floor((e.clientX-R.left)/cs),r=Math.floor((e.clientY-R.top)/cs);return (r>=0&&r<WS_N&&c>=0&&c<WS_N)?[r,c]:null};
+ const capStyle=(el,r0,c0,r1,c1,col)=>{const cs=grid.getBoundingClientRect().width/WS_N,x0=(c0+.5)*cs,y0=(r0+.5)*cs,x1=(c1+.5)*cs,y1=(r1+.5)*cs,len=Math.hypot(x1-x0,y1-y0)+cs*.82,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;Object.assign(el.style,{left:x0+'px',top:y0+'px',width:len+'px',height:cs*.82+'px',transform:`translate(-${cs*.41}px,-50%) rotate(${ang}deg)`,transformOrigin:`${cs*.41}px 50%`,background:col,display:'block'})};
+ const snap=(a,b)=>{let dr=b[0]-a[0],dc=b[1]-a[1];if(!dr&&!dc)return b;const ar=Math.abs(dr),ac=Math.abs(dc);if(ar&&ac&&ar!==ac){if(ar>ac*2)dc=0;else if(ac>ar*2)dr=0;else{const m=Math.max(ar,ac);dr=Math.sign(dr)*m;dc=Math.sign(dc)*m}}let r=a[0]+dr,c=a[1]+dc;r=Math.max(0,Math.min(WS_N-1,r));c=Math.max(0,Math.min(WS_N-1,c));const k=Math.min(Math.abs(r-a[0])||99,Math.abs(c-a[1])||99);if(dr&&dc){r=a[0]+Math.sign(dr)*Math.min(Math.abs(r-a[0]),Math.abs(c-a[1]));c=a[1]+Math.sign(dc)*Math.abs(r-a[0])}return [r,c]};
+ const live=$('#wsLive');
+ grid.addEventListener('pointerdown',e=>{const p=cellAt(e);if(!p)return;e.preventDefault();grid.setPointerCapture(e.pointerId);sel={a:p,b:p};capStyle(live,p[0],p[1],p[0],p[1],'rgba(47,127,214,.35)')});
+ grid.addEventListener('pointermove',e=>{if(!sel)return;const p=cellAt(e);if(!p)return;sel.b=snap(sel.a,p);capStyle(live,sel.a[0],sel.a[1],sel.b[0],sel.b[1],'rgba(47,127,214,.35)')});
+ const up=async e=>{if(!sel)return;const {a,b}=sel;sel=null;live.style.display='none';const dr=Math.sign(b[0]-a[0]),dc=Math.sign(b[1]-a[1]),L=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))+1;let s1='';for(let i=0;i<L;i++)s1+=B.G[a[0]+dr*i][a[1]+dc*i];const s2=[...s1].reverse().join('');
+  const hit=B.words.find(([w])=>!found.has(w)&&(w===s1||w===s2));if(!hit){if(L>2)beep('no');return}
+  found.add(hit[0]);const cap=document.createElement('div');cap.className='wsCap';$('#wsCaps').appendChild(cap);capStyle(cap,a[0],a[1],b[0],b[1],WS_COL[(found.size-1)%WS_COL.length]);
+  const li=S.querySelector(`.wsW[data-w="${hit[0]}"]`);li.classList.add('ok');li.querySelector('b').textContent=hit[0];beep('coin');$('#wsF').textContent=found.size;
+  if(found.size===WS_K){const sec=Math.floor((Date.now()-t0)/1000);clearInterval(gm.t);const ban=$('#wsBan');ban.classList.add('on');confetti();const score=Math.round((WS_K*10+Math.max(0,150-sec))*(hard?1.5:1));setTimeout(()=>gmEnd('word',score,`<br><span class="mute">${sec}초 만에 ${WS_K}개를 모두 찾았어요!${hard?' (도전 모드 1.5배)':''}</span>`),1500)}};
+ grid.addEventListener('pointerup',up);grid.addEventListener('pointercancel',()=>{sel=null;live.style.display='none'});
+ $('#wsQuit').onclick=()=>{if(!gm)return;clearInterval(gm.t);const score=Math.round(found.size*10*(hard?1.5:1));gmEnd('word',score,`<br><span class="mute">${found.size}개를 찾았어요.</span>`)}}
+
 const GM_REWARD_MAX=5;
 let gm=null,gmWhich='';
 const gmBest=g=>{const m={};D.games.filter(x=>x.game===g&&x.date===today()).forEach(x=>{m[x.crew]=Math.max(m[x.crew]||0,+x.score||0)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 const gmPlayed=g=>D.games.some(x=>x.game===g&&x.crew===me&&x.date===today());
 function renderGame(){const S=$('#v-game');if(gm)return;
  const card=(g,ic,t,d)=>{const L=gmBest(g).slice(0,3),mine=Math.max(0,...D.games.filter(x=>x.game===g&&x.crew===me&&x.date===today()).map(x=>+x.score||0));return `<div class="card gmCard"><div class="gmIc">${ic}</div><div style="flex:1"><h3 style="margin:0 0 4px">${t}</h3><p class="mute" style="margin:0 0 6px;font-size:14px">${d}</p>${L.length?`<p style="margin:0 0 6px;font-size:13px">오늘의 TOP ${L.map(([n,v],i)=>`${['🥇','🥈','🥉'][i]} ${h(disp(n))} ${v}`).join(' · ')}</p>`:''}<p class="mute" style="margin:0 0 8px;font-size:12px">${gmPlayed(g)?`오늘 내 최고 ${mine}점 · 베리는 하루 첫 판만 받아요`:`오늘 첫 판 점수로 최대 ${GM_REWARD_MAX}베리!`}</p><button class="btn" data-gmstart="${g}">시작하기</button></div></div>`};
- if(gmWhich!=='sort'&&gmWhich!=='beach'){S.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:40px">🗺️</div><h3>게임은 섬에서 찾아가요!</h3><p class="mute">♻️ <b>분리수거장</b> (해변 섬, 상점 옆) — 분리수거 대작전<br>🏖️ <b>해변 청소 구역</b> (숲 섬 서쪽 바닷가) — 바닷가 쓰레기 줍기</p></div>`;return}
+ if(gmWhich==='word'){S.innerHTML=card('word','🔤','영어 단어 찾기','숨어 있는 환경 영어 단어 7개를 손가락으로 쭉 그어서 찾아요! 가로·세로·대각선에 숨어 있어요.').replace(/<button class="btn" data-gmstart="word">시작하기<\/button>/,'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-gmstart="word">🙂 쉬움 (단어 보고 찾기)</button><button class="btn gold" data-gmstart="wordh">🔥 도전 (뜻만 보고 찾기 · 1.5배)</button></div>');return}
+ if(gmWhich!=='sort'&&gmWhich!=='beach'){S.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:40px">🗺️</div><h3>게임은 섬에서 찾아가요!</h3><p class="mute">♻️ <b>분리수거장</b> (해변 섬, 상점 옆) — 분리수거 대작전<br>🏖️ <b>해변 청소 구역</b> (숲 섬 서쪽 바닷가) — 바닷가 쓰레기 줍기<br>🔤 <b>단어 찾기 정자</b> (숲 섬 동쪽) — 영어 단어 찾기</p></div>`;return}
  S.innerHTML=gmWhich==='sort'?card('sort','♻️','분리수거 대작전','쓰레기가 나오면 알맞은 통을 눌러요! 40초 동안 콤보를 이어 가 봐요.'):card('beach','🏖️','바닷가 쓰레기 줍기','파도에 쓸려 가기 전에 쓰레기를 톡톡! 바다 생물은 건드리면 안 돼요.')}
-async function gmEnd(g,score,extra){const was=gmPlayed(g);gm=null;await put('games',{id:uid('gm'),crew:me,game:g,score,date:today(),ts:Date.now()});let bz=0;if(!was){bz=Math.min(GM_REWARD_MAX,Math.floor(score/(g==='sort'?40:4)));if(bz>0)await put('ledger',{id:'GM'+g+ckey(me)+today(),crew:me,amt:bz,reason:(g==='sort'?'분리수거 대작전':'바닷가 쓰레기 줍기')+' 첫 판',ts:Date.now()})}
- $('#v-game').innerHTML='';renderGame();beep(score?'coin':'no');if(score>=(g==='sort'?150:15))confetti();note(g==='sort'?'♻️ 분리수거 대작전 끝!':'🏖️ 쓰레기 줍기 끝!',`<b style="font-size:22px">${score}점</b>${extra||''}${bz?`<br><b style="color:#1f8a4c">🍓 ${bz}베리를 받았어요!</b>`:(was?'<br><span class="mute">베리는 하루 첫 판만 받아요. 기록 갱신에 도전!</span>':'')}`)}
+async function gmEnd(g,score,extra){const was=gmPlayed(g);gm=null;await put('games',{id:uid('gm'),crew:me,game:g,score,date:today(),ts:Date.now()});let bz=0;if(!was){bz=Math.min(GM_REWARD_MAX,Math.floor(score/(g==='sort'?40:g==='word'?30:4)));if(bz>0)await put('ledger',{id:'GM'+g+ckey(me)+today(),crew:me,amt:bz,reason:({sort:'분리수거 대작전',beach:'바닷가 쓰레기 줍기',word:'영어 단어 찾기'}[g])+' 첫 판',ts:Date.now()})}
+ $('#v-game').innerHTML='';renderGame();beep(score?'coin':'no');if(score>=(g==='sort'?150:g==='word'?999:15))confetti();note(g==='sort'?'♻️ 분리수거 대작전 끝!':g==='word'?'🔤 단어 찾기 끝!':'🏖️ 쓰레기 줍기 끝!',`<b style="font-size:22px">${score}점</b>${extra||''}${bz?`<br><b style="color:#1f8a4c">🍓 ${bz}베리를 받았어요!</b>`:(was?'<br><span class="mute">베리는 하루 첫 판만 받아요. 기록 갱신에 도전!</span>':'')}`)}
 function gmStop(){if(gm){clearInterval(gm.t);clearInterval(gm.t2);(gm.timers||[]).forEach(clearTimeout);gm=null}}
 function startSort(){gmStop();const S=$('#v-game');let left=40,score=0,combo=0,ok=0,miss=0,cur=null,lock=false;
  S.innerHTML=`<div class="gmTop"><span>⏱ <b id="gmT">40</b>초</span><span>점수 <b id="gmS">0</b></span><span id="gmC" class="gmCombo"></span></div><div class="sortStage"><div id="sortItem" class="sortItem"></div><div id="sortTip" class="sortTip"></div></div><div class="bins">${BINS.map(([k,l,ic,c])=>`<button data-bin="${k}" style="--bc:${c}"><span>${ic}</span>${l}</button>`).join('')}</div>`;
@@ -1013,7 +1043,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1797479258';
+const BUILD='b1797498450';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -1122,7 +1152,8 @@ const SPOTS=[
  {id:'pledge',x:726,y:494,name:'약속의 벽',r:48},
  {id:'fest',x:722,y:396,name:'축제 전광판',r:44},
  {id:'b_whale',x:1140,y:276,name:'고래 관측소',r:55},
- {id:'b_sfarm',x:335,y:585,name:'마을 태양광 발전소',r:55}
+ {id:'b_sfarm',x:335,y:585,name:'마을 태양광 발전소',r:55},
+ {id:'words',x:795,y:150,name:'단어 찾기 정자',r:46}
 ];
 const HOUSES=[[152,424],[152,548],[84,424],[220,424],[50,486],[118,362],[186,362],[84,548],[220,548],[152,300],[118,610],[186,610],[16,424],[288,424],[-18,486],[50,362],[254,362],[16,548],[288,548],[84,300],[220,300],[50,610],[254,610],[-52,424],[-18,362]];
 const roster=()=>D.crew.filter(c=>(c.pin||c.pinReset)&&!c.gone).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>c.name);
@@ -1222,6 +1253,7 @@ function placeData(n){
  if(n.id==='quiz'){const z=me&&quizDone(me);return {ic:ICO.quiz,t:'퀴즈 등대',d:z?`오늘 퀴즈 완료 · ${z.score}/${z.n} 정답`:`오늘 ${quizCount()}문제(새 문제 ${todayNew().length}개) · 맞히면 문제당 ${cfg.quizBerry}베리`,a:[[z?'오늘 결과 보기':'환경 퀴즈 풀기','quiz',z?'':'바로 베리 지급']]}}
  if(n.id==='cabin')return {ic:ICO.cabin,t:'베리 은행',d:me?`${me}의 베리 ${fmt(bal(me))}`:'선원 확인을 하면 지갑을 볼 수 있어요.',a:[['내 지갑·베리 내역','cabin',''],['아나바다 물품 맡기기','cabin|reg','상점에 올리기'],['은행장·선장 창구','admin','승인과 관리']]};
  if(n.id==='recycle'){const L=gmBest('sort').slice(0,1),B=gmBest('beach').slice(0,1);return {ic:'<span style="font-size:30px">♻️</span>',t:'분리수거장',d:`쓰레기를 알맞은 통에 넣어요! 오늘의 분리수거왕 ${L.length?disp(L[0][0])+' '+L[0][1]+'점':'아직 없어요'}`,a:[['♻️ 분리수거 대작전 하기','gm|sort','40초 · 첫 판 최대 5베리']]}}
+ if(n.id==='words'){const B=gmBest('word').slice(0,3);return {ic:'<span style="font-size:30px">🔤</span>',t:'단어 찾기 정자',d:`환경 영어 단어가 숨어 있어요! 오늘의 단어왕 ${B.length?B.map(([w,v],i)=>['🥇','🥈','🥉'][i]+disp(w)+' '+v+'점').join(' '):'아직 없어요'}`,a:[['🔤 영어 단어 찾기 하기','gm|word','첫 판 최대 5베리']]}}
  if(n.id==='beachc'){const B=gmBest('beach').slice(0,3);return {ic:'<span style="font-size:30px">🏖️</span>',t:'해변 청소 구역',d:`파도에 밀려온 쓰레기가 많아요! 오늘의 줍기왕 ${B.length?B.map(([w,v],i)=>['🥇','🥈','🥉'][i]+disp(w)+' '+v+'개').join(' '):'아직 없어요'}`,a:[['🏖️ 바닷가 쓰레기 줍기 하기','gm|beach','30초 · 첫 판 최대 5베리']]}}
  if(n.id==='market'){const L=D.items.filter(i=>i.status==='listed'&&(+i.stock||0)>0),bx=L.filter(i=>i.type==='box').length;return {ic:ICO.market,t:'난파선 상점',d:`물건 ${L.length-bx}종 · 랜덤박스 ${bx}개`,a:[['상점 구경하기','market',''],['랜덤박스 사기','market|box','베리로 사서 바로 열기']]}}
  return null}
@@ -1659,7 +1691,7 @@ document.addEventListener('click',async e=>{
  if(c('#zIn')){if(G3)G3.zoom(-1);return}
  if(c('#zOut')){if(G3)G3.zoom(1);return}
  if(c('#inBtn')){afterLogin=null;open('login');return}
- if(x=c('[data-gmstart]')){x.dataset.gmstart==='sort'?startSort():startBeach();return}
+ if(x=c('[data-gmstart]')){const g=x.dataset.gmstart;g==='sort'?startSort():g==='word'?startWord(false):g==='wordh'?startWord(true):startBeach();return}
  if(c('[data-solar]')){claimSolar();return}
  if(c('[data-solinst]')){installSolar();return}
  if(c('[data-myroom]')){goIn(me);return}
@@ -1964,6 +1996,12 @@ function init3D(){
   if(whale.visible){whale.position.y=-2.3+Math.sin(t*.6)*.25;const sp=whale.userData.sp,c=(t%5)/5;sp.visible=c<.4;sp.scale.setScalar(.4+c*2)}
   if(GL.flag)GL.flag.g.rotation.y=Math.sin(t*2)*.15}
 
+ {const [a,b]=W(795,150),g=grp(scene,a,0,b);g.rotation.y=-.3;blob(g,4.6);add(g,G.cyl,MT(0xb98552,'wood',1),0,.2,0,3.6,.4,3.6);
+  for(let i=0;i<6;i++){const an=i/6*Math.PI*2;add(g,G.cyl,MT(0x8a5a34,'wood',1),Math.cos(an)*3,2.2,Math.sin(an)*3,.22,3.8,.22)}
+  add(g,G.cone,MT(0x2f7a4a,'shingle',1),0,5.3,0,4.4,2.6,4.4);add(g,G.cone,MT(0xffffff,'snow',1),0,5.9,0,3.2,1.6,3.2);add(g,G.sph,MB(0xffd84a),0,6.9,0,.35);
+  const lt=(ch,col)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,64,64);x.fillStyle='#fff';x.font='900 46px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,35);const t=new T.CanvasTexture(c);if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;else t.encoding=T.sRGBEncoding;return new T.MeshBasicMaterial({map:t})};
+  [['E','#e5484d',-1.1,0],['C','#2f9a63',0,.2],['O','#2f7fd6',1.1,0],['!','#eab23a',0,1.3]].forEach(([ch,col,x,z],i)=>{const m=new T.Mesh(G.box,lt(ch,col));m.position.set(x,i===3?1.95:.95,z+(i===3?-.6:0));m.scale.setScalar(1.05);m.rotation.y=(i-1)*.25;g.add(m)});
+  add(g,G.box,MT(0xb98552,'wood',1),2.2,.75,1.8,1.6,.12,.8);add(g,G.box,MT(0x8a5a34,'wood',1),2.2,.4,1.8,.15,.7,.15)}
  {const [a,b]=W(1022,606),g=grp(scene,a,0,b);g.rotation.y=-.2;blob(g,4.4);add(g,G.box,M(0xcfd6db),0,.15,0,7.2,.3,4.6);
   [[0x4aa3df,'P'],[0xc9965a,'C'],[0x8f99a3,'M'],[0x5fbf8f,'G'],[0xc58bd6,'V'],[0x6b6b6b,'T']].forEach(([c],i)=>{const x=-2.75+i*1.1,bn=grp(g,x,.3,-.6);add(bn,G.box,M(c),0,.75,0,.95,1.5,.95);add(bn,G.box,M(new T.Color(c).multiplyScalar(.75).getHex()),0,1.55,0,1.02,.14,1.02);add(bn,G.box,MB(0xffffff),0,1.0,.49,.5,.32,.02)});
   [-3.4,3.4].forEach(x=>add(g,G.cyl,M(0x7a8a96),x,1.9,-1.2,.1,3.8,.1));add(g,G.box,MT(0x2f9a63,'shingle',2,1),0,3.85,-.9,7.4,.18,2.4).rotation.x=.12;
@@ -2094,8 +2132,8 @@ function init3D(){
  /* labels */
  const LB=$('#labels');const lab=(cls,html)=>{const d=document.createElement('div');d.className='lab '+cls;d.innerHTML=html;LB.appendChild(d);return d};
  const labs=[];
- const spotMid=SPOTS.map(s=>{const [a,b]=W(s.x,s.y);return [s,new T.Vector3(a,{deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5,beachc:3.6,coop:10.2,pledge:6.2,fest:8.6,b_whale:10.5,b_sfarm:4.6}[s.id]*.45,b)]});
- SPOTS.forEach(s=>{const [a,b]=W(s.x,s.y),hy={deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5,beachc:3.6,coop:10.2,pledge:6.2,fest:8.6,b_whale:10.5,b_sfarm:4.6}[s.id];labs.push({el:lab('sign',h(s.name)),p:new T.Vector3(a,hy,b),id:s.id})});
+ const spotMid=SPOTS.map(s=>{const [a,b]=W(s.x,s.y);return [s,new T.Vector3(a,{deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5,beachc:3.6,coop:10.2,pledge:6.2,fest:8.6,b_whale:10.5,b_sfarm:4.6,words:8.4}[s.id]*.45,b)]});
+ SPOTS.forEach(s=>{const [a,b]=W(s.x,s.y),hy={deck:19.5,quest:5.6,quiz:15,cabin:7.2,market:6.5,nursery:4.2,recycle:5,beachc:3.6,coop:10.2,pledge:6.2,fest:8.6,b_whale:10.5,b_sfarm:4.6,words:8.4}[s.id];labs.push({el:lab('sign',h(s.name)),p:new T.Vector3(a,hy,b),id:s.id})});
  HOUSES.forEach(([x,y],i)=>{const [a,b]=W(x,y);labs.push({el:lab('hn',''),p:new T.Vector3(a,.2,b+1.9),house:i})});
  const meLab={el:lab('nm',''),p:new T.Vector3()};labs.push(meLab);const meSay={el:lab('say mine',''),p:new T.Vector3()};labs.push(meSay);
  const starLab=(()=>{const [a,b]=W(540,370);const o={el:lab('star',''),p:new T.Vector3(a,8.6,b),id:'quest'};labs.push(o);return o})();
