@@ -911,7 +911,7 @@ function startFish(){gmStop();const S=$('#v-game');let left=45,score=0,caught=0,
 /* ===== 🐋 왕고래 만들기 (같은 것끼리 합치기) ===== */
 const SK_T=[['🫧',13],['🦐',17],['🐟',22],['🐠',27],['🦀',33],['🐙',40],['🐢',48],['🐬',57],['🦈',67],['🐋',80]];
 function startSuika(){gmStop();const S=$('#v-game');let score=0,over=false,best=0;
- S.innerHTML=`<div class="gmTop"><span>점수 <b id="gmS">0</b></span><span>다음 <b id="skNext"></b></span><span>최고 단계 <b id="skBest">🫧</b></span></div><div class="fishBox skBox"><canvas id="skCv"></canvas></div><div class="skChain">${SK_T.map(t=>t[0]).join(' → ')}</div><p class="mute" style="text-align:center;font-size:13px;margin:6px 0 0">위에서 누른 곳에 바다 친구가 떨어져요. 같은 친구끼리 닿으면 합쳐져서 더 큰 친구가 돼요! 빨간 줄 위로 넘치면 끝나요.</p><div style="text-align:center;margin-top:6px"><button class="ghost" id="skQuit">그만하기</button></div>`;
+ S.innerHTML=`<div class="gmTop"><span>점수 <b id="gmS">0</b></span><span>다음 <b id="skNext"></b></span><span>최고 단계 <b id="skBest">🫧</b></span></div><div class="fishBox skBox"><canvas id="skCv"></canvas></div><div class="skChain">${SK_T.map(t=>t[0]).join(' → ')}</div><p class="mute" style="text-align:center;font-size:13px;margin:6px 0 0">위에서 누른 곳에 바다 친구가 떨어져요. 같은 친구끼리 닿으면 합쳐져서 더 큰 친구가 돼요! 빨간 줄에 닿은 채로 1초가 지나면 끝나요!</p><div style="text-align:center;margin-top:6px"><button class="ghost" id="skQuit">그만하기</button></div>`;
  const cv=$('#skCv'),box=cv.parentElement,ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W2,H2,K=1;
  const fit=()=>{W2=box.clientWidth||Math.min(420,innerWidth-40);W2=Math.min(W2,420);H2=Math.round(W2*1.25);K=W2/360;cv.width=W2*dpr;cv.height=H2*dpr;cv.style.width=W2+'px';cv.style.height=H2+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
  const balls=[];let next=Math.floor(Math.random()*4),cur=Math.floor(Math.random()*4),dropX=W2/2,cool=0,last=performance.now(),raf,dangerT=0;
@@ -922,8 +922,10 @@ function startSuika(){gmStop();const S=$('#v-game');let score=0,over=false,best=
  cv.addEventListener('pointermove',e=>{dropX=pos(e)});cv.addEventListener('pointerdown',e=>{e.preventDefault();dropX=pos(e);drop(dropX)});
  const merge=(a,b)=>{const t=a.t+1;const nb={x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:-60*K,t:Math.min(t,SK_T.length-1),r:R(Math.min(t,SK_T.length-1)),born:performance.now(),pop:1};balls.splice(balls.indexOf(a),1);balls.splice(balls.indexOf(b),1);balls.push(nb);score+=(t+1)*(t+2)/2;if(t>best){best=t;$('#skBest').textContent=SK_T[best][0]}$('#gmS').textContent=score;beep(t>=6?'coin':'ok');if(t===SK_T.length-1){confetti();score+=100;$('#gmS').textContent=score}};
  const step=dt=>{const g=900*K;balls.forEach(b=>{b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.995;if(b.x<b.r){b.x=b.r;b.vx*=-.3}if(b.x>W2-b.r){b.x=W2-b.r;b.vx*=-.3}if(b.y>H2-b.r){b.y=H2-b.r;b.vy*=-.2;b.vx*=.9}});
-  for(let it=0;it<4;it++){for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];if(!a||!b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r;if(d<m){if(a.t===b.t&&a.t<SK_T.length-1){merge(a,b);return}const o=(m-d)/2,nx=dx/d,ny=dy/d,wa=b.r*b.r/(a.r*a.r+b.r*b.r),wb=1-wa;a.x-=nx*o*2*wa;a.y-=ny*o*2*wa;b.x+=nx*o*2*wb;b.y+=ny*o*2*wb;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const imp=rv*.6;a.vx+=imp*nx*wa;a.vy+=imp*ny*wa;b.vx-=imp*nx*wb;b.vy-=imp*ny*wb}}}}
-  const now=performance.now(),danger=balls.some(b=>now-b.born>1500&&b.y-b.r<LINE()&&Math.abs(b.vy)<40*K);dangerT=danger?dangerT+dt:0;if(dangerT>1.6)end()};
+  const wall=()=>balls.forEach(b=>{if(b.x<b.r){b.x=b.r;if(b.vx<0)b.vx*=-.3}if(b.x>W2-b.r){b.x=W2-b.r;if(b.vx>0)b.vx*=-.3}if(b.y>H2-b.r){b.y=H2-b.r;if(b.vy>0)b.vy*=-.2}});let merged=false;
+  for(let it=0;it<8&&!merged;it++){for(let i=0;i<balls.length&&!merged;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j];if(!a||!b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r;if(d<m){if(a.t===b.t&&a.t<SK_T.length-1){merge(a,b);merged=true;break}const o=(m-d)/2,nx=dx/d,ny=dy/d,wa=b.r*b.r/(a.r*a.r+b.r*b.r),wb=1-wa;a.x-=nx*o*2*wa;a.y-=ny*o*2*wa;b.x+=nx*o*2*wb;b.y+=ny*o*2*wb;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const imp=rv*.6;a.vx+=imp*nx*wa;a.vy+=imp*ny*wa;b.vx-=imp*nx*wb;b.vy-=imp*ny*wb}}}}
+
+  wall();const now=performance.now(),danger=balls.some(b=>now-b.born>1200&&b.y-b.r<LINE());dangerT=danger?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>1)end()};
  const end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);gmEnd('suika',score,`<br>가장 크게 만든 친구: ${SK_T[best][0]} (${best+1}단계)${best===SK_T.length-1?' · 🐋 왕고래 완성!':''}`)};
  const draw=now=>{if(!gm||view!=='game')return;const dt=Math.min(1/30,(now-last)/1000);last=now;if(cool>0)cool-=dt;step(dt/2);step(dt/2);
   const g=ctx.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#d9f3ff');g.addColorStop(1,'#3fa9d1');ctx.fillStyle=g;ctx.fillRect(0,0,W2,H2);
@@ -1205,7 +1207,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1797571113';
+const BUILD='b1797744716';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
