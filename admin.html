@@ -568,7 +568,7 @@ const DEF={
 };
 let cfg=structuredClone(DEF);
 const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[],album:[],dons:[],pledges:[],npcq:[],trips:[],ideas:[],sec:[],codes:[]};
-const LOADED=new Set(),ADMIN_PAGE=/admin\.html$/.test(location.pathname)||/[?&]admin=1/.test(location.search);
+const LOADED=new Set(),ADMIN_PAGE=/\/admin(\.html)?\/?$/i.test(location.pathname)||/[?&]admin=1/.test(location.search)||location.hash==='#admin-page';
 let db=null,assets=null,mode='init',cfgReady=false,me=null,role=null,lastAct=Date.now();
 let shopAll=false,qs={mis:null,file:null},mFilter='all',admTab='subs',view=null,afterLogin=null,quizRun=null,sound=false;
 
@@ -1312,7 +1312,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1797828256';
+const BUILD='b1797837508';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -2351,7 +2351,7 @@ if(x=c('[data-refund]')){const o=D.orders.find(i=>i.id===x.dataset.refund);if(!o
 });
 document.addEventListener('change',e=>{if(e.target.id==='fSky'){LS.set('eco_sky',e.target.value)}if(e.target.id==='tzK'){$('#tzOX').classList.toggle('hide',e.target.value!=='ox');$('#tzMC').classList.toggle('hide',e.target.value==='ox')}});
 $('#admIn').onclick=async()=>{let lk=0,f=0;try{lk=+localStorage.getItem('eco_admlock')||0;f=+localStorage.getItem('eco_admfail')||0}catch(e){}if(lk>Date.now()){$('#admLead').textContent=`번호를 여러 번 틀렸어요. ${Math.ceil((lk-Date.now())/60000)}분 뒤에 다시 해요.`;return}const v=$('#admPin').value,hv=await hp(v);$('#admPin').value='';let ok=false;if(cfg.bankPinSrv&&sb){const {data}=await sb.rpc('eco_bank',{p_h:hv});ok=!!data}else ok=cfg.bankPinH?hv===cfg.bankPinH:v===String(cfg.bankPin);if(ok){try{localStorage.setItem('eco_admfail',0)}catch(e){}role='bank';render();return}if(!sb&&v===String(cfg.adminPin)){role='admin';render();return}f++;try{if(f>=3){localStorage.setItem('eco_admlock',Date.now()+SEC_LOCK);localStorage.setItem('eco_admfail',0)}else localStorage.setItem('eco_admfail',f)}catch(e){}$('#admLead').textContent=f>=3?'3번 틀려서 5분 동안 잠겼어요.':`번호가 맞지 않아요. (${3-f}번 남음)`};
-if(!ADMIN_PAGE){const e=$('#admEm');if(e)e.closest('.card').classList.add('hide')}else{const e=$('#admPin');if(e)e.closest('.card').classList.add('hide')}
+if(!ADMIN_PAGE){const e=$('#admEm');if(e)e.closest('.card').classList.add('hide');const bp=$('#admPin');if(bp){const a=document.createElement('a');a.href='admin.html';a.textContent='선생님은 관리자 페이지로 →';a.style.cssText='display:block;text-align:center;margin-top:10px;font-size:13px;color:#5a6b78';bp.closest('.card').appendChild(a)}}else{const e=$('#admPin');if(e)e.closest('.card').classList.add('hide')}
 $('#admLogin').onclick=async()=>{if(!ADMIN_PAGE){$('#admLead2').textContent='관리자는 관리자 페이지에서 들어와요.';return}if(!sb){$('#admLead2').textContent='Supabase 연결 뒤에 쓸 수 있어요.';return}$('#admLead2').textContent='확인하는 중…';const {error}=await sb.auth.signInWithPassword({email:$('#admEm').value.trim(),password:$('#admPw').value});if(error){$('#admLead2').textContent='이메일이나 비밀번호가 맞지 않아요.';return}$('#admPw').value='';role='admin';render()};
 $('#admPin').onkeydown=e=>{if(e.key==='Enter')$('#admIn').click()};
 const resetQuestPhoto=()=>{qs.file=null;$('#qPhoto').value='';$('#qCam').value='';$('#qPrev').classList.add('hide');$('#qPrev').removeAttribute('src');$('#dropTxt').classList.remove('hide');renderQuest()};
