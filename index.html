@@ -205,6 +205,7 @@ body.snapping .hud,body.snapping #dock,body.snapping #inBar,body.snapping #inDra
 .trList{display:flex;flex-direction:column;gap:8px;margin-top:10px}.trC{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px}.trF{font-size:34px}.trT{flex:1}.trT small{display:block;font-size:12px;color:#33414b}.trC .btn{min-height:36px;font-size:13px;white-space:nowrap}
 .trTicket{display:flex;align-items:center;justify-content:space-between;background:#fff7e6;border:2px dashed #eab23a;border-radius:14px;padding:12px}.trTicket small{display:block;color:var(--mute);font-size:11px}.trArrow{font-size:26px}
 #mapO{position:fixed;inset:0;z-index:90;background:rgba(10,40,60,.5);display:flex;align-items:center;justify-content:center;padding:12px}#mapO.hide{display:none}.mapBox{background:#fff;border-radius:22px;padding:10px;width:100%;max-width:980px;max-height:96vh;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.25)}.mapTop{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}.mapTop small{flex:1;color:#5a6b78}.mapTop button{min-height:34px;padding:2px 12px}#mapSvg{width:100%;height:auto;max-height:84vh;touch-action:manipulation}.mS{cursor:pointer}.mS:hover circle{stroke-width:6}.mI{font:900 24px system-ui,sans-serif;fill:#3d6b52;text-anchor:middle;opacity:.75}.mL{font:800 17px system-ui,sans-serif;fill:#1f3b4d;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px}.mMe{font:900 20px system-ui,sans-serif;fill:#e5484d;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px}
+#admBadge{position:fixed;left:50%;transform:translateX(-50%);bottom:max(86px,env(safe-area-inset-bottom));z-index:60;background:#1f3b4d;color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;box-shadow:0 6px 16px rgba(0,0,0,.2);cursor:pointer}
 #bq{position:fixed;inset:0;z-index:95;background:rgba(10,40,60,.55);display:flex;align-items:center;justify-content:center;padding:16px}#bq.hide{display:none}.bqBox{background:#fff;border-radius:22px;padding:16px;max-width:480px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.25);animation:trUp .3s ease}.bqTop{display:flex;align-items:center;gap:8px}.bqTop span{flex:1;text-align:right;color:#5a6b78;font-weight:800}.bqTop button{min-height:34px;padding:2px 10px}.bqBar{height:9px;border-radius:9px;background:#e3edf2;margin:10px 0 12px;overflow:hidden}.bqBar i{display:block;height:100%;width:100%;background:#2f8fa3;border-radius:9px;transition:width .1s linear}.bqQ{font-size:18px;font-weight:900;line-height:1.5;margin:0 0 12px}.bqOX{margin:0 0 4px;color:#2f8fa3;font-weight:900;font-size:13px}.bqOpts{display:grid;gap:8px}.bqOpts.ox{grid-template-columns:1fr 1fr}.bqOpts.ox button{font-size:30px;min-height:70px}.bqOpts button{text-align:left;font-size:15.5px;min-height:46px}.bqOpts.ox button{text-align:center}#bq button.ok{background:#d8f5e1;border-color:#2f9a63;color:#1f6b42}#bq button.no{background:#ffe1e1;border-color:#e5484d;color:#a33}.bqE{background:#f4f8fb;border-radius:14px;padding:10px 12px;margin:12px 0 10px;font-size:14.5px;line-height:1.55}#bqEx .btn{width:100%}.bqCard{margin-top:14px;background:#f1fbf4;border:2px solid #9fdcb3}.bqPay{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.bqPay span{background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;border:1px solid #d6e6dc}.bqTiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.bqTiers .btn{padding:6px 0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1.1}.bqTiers small{font-size:11px;font-weight:700}
 #trCv{position:absolute;inset:0;width:100%;height:100%;display:block}#trUI{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));pointer-events:none}#trUI>*{pointer-events:auto}.trBar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:999px;padding:6px 6px 6px 14px;align-self:center;max-width:560px;width:100%;box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:900}.trBar small{color:#5a6b78;font-weight:700;flex:1}.trBox{align-self:center;max-width:560px;width:100%;background:rgba(255,255,255,.96);border-radius:22px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:trUp .35s ease}@keyframes trUp{from{transform:translateY(30px);opacity:0}}.trGuide{display:flex;align-items:center;gap:8px;font-weight:900;color:#1f4f6b;margin-bottom:4px}.trGuide span{font-size:30px}.trTxt{font-size:16.5px;line-height:1.6;min-height:4.8em;margin:0;cursor:pointer}.trDots{display:flex;gap:5px;justify-content:center;margin:8px 0}.trDots i{width:8px;height:8px;border-radius:50%;background:#cfdbe3}.trDots i.on{background:#2f8fa3;width:22px;border-radius:4px}.trBox .btn{width:100%}.trBox .trOpts{display:grid;gap:8px;margin-top:10px}
 #trip{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:16px}#trip.hide{display:none}.trFly{text-align:center;font-weight:900;font-size:20px;color:#1f4f6b;position:relative;width:100%;height:60vh}.trFly p{position:absolute;bottom:0;width:100%}.trJet{font-size:80px;position:absolute;top:35%;left:-20%;animation:fly 2.6s ease-in-out forwards}@keyframes fly{to{left:110%;top:20%}}.trCloud{position:absolute;font-size:60px;opacity:.9;animation:cl 2.6s linear}.c1{top:10%;left:20%}.c2{top:50%;left:60%}.c3{top:70%;left:10%}@keyframes cl{to{transform:translateX(-120px)}}
@@ -566,7 +567,8 @@ const DEF={
  prompt:'너는 중학교 환경 실천 미션의 사진 확인 도우미야. 미션: {미션}\n인정 기준: {기준}\n사진이 기준에 맞는 실천을 보여 주는지 판단해. 사람 얼굴은 판단에 쓰지 마.\n아래 JSON으로만 답해.\n{"pass": true 또는 false, "reason": "승인자에게 보여 줄 짧은 한 문장"}'
 };
 let cfg=structuredClone(DEF);
-const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[],album:[],dons:[],pledges:[],npcq:[],trips:[],ideas:[]};
+const D={crew:[],subs:[],ledger:[],items:[],orders:[],quiz:[],plants:[],reqs:[],tquiz:[],msgs:[],surveys:[],tix:[],spins:[],games:[],pos:[],album:[],dons:[],pledges:[],npcq:[],trips:[],ideas:[],sec:[]};
+const LOADED=new Set(),ADMIN_PAGE=/admin\.html$/.test(location.pathname)||/[?&]admin=1/.test(location.search);
 let db=null,assets=null,mode='init',cfgReady=false,me=null,role=null,lastAct=Date.now();
 let shopAll=false,qs={mis:null,file:null},mFilter='all',admTab='subs',view=null,afterLogin=null,quizRun=null,sound=false;
 
@@ -590,7 +592,7 @@ function applyRow(r){if(r.col==='config'){if(r.id==='main')cfg=Object.assign(str
   mode='db';cfgReady=true;render();
   let rt=null;const t0=()=>{rt&&clearTimeout(rt);rt=setTimeout(render,120)};
   sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&D[o.col])D[o.col]=D[o.col].filter(x=>x.id!==o.id)}else applyRow(p.new);t0()}).subscribe();
-  const {data:{session}}=await sb.auth.getSession();if(session)role='admin';render();
+  const {data:{session}}=await sb.auth.getSession();if(session&&ADMIN_PAGE)role='admin';render();
  }catch(e){console.error(e);note('연결하지 못했어요','Supabase 주소와 키, setup.sql 실행 여부를 확인해 주세요. 지금은 이 기기에만 저장돼요.');mode='init';useLocal()}
 })();
 
@@ -1302,11 +1304,13 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1797818416';
+const BUILD='b1797822212';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
 async function checkBuild(){if(BUILD==='dev'||location.protocol==='file:')return;try{const t=await fetch(location.pathname+'?bv='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){pendingReload=true;if(safeToReload())hardReload();else if(!$('#newVer')){const d=document.createElement('button');d.id='newVer';d.className='btn gold';d.textContent='✨ 새 버전이 있어요! 눌러서 새로고침';d.onclick=hardReload;document.body.appendChild(d)}}}catch(e){}}
+
+if(ADMIN_PAGE){document.title='🛠️ 에코호 관리자';const bd=document.createElement('div');bd.id='admBadge';bd.textContent='🛠️ 관리자 페이지';document.body.appendChild(bd);let tries=0;const go=()=>{tries++;if(view!=='admin'&&!view)open('admin');else if(tries<3)setTimeout(go,1500)};setTimeout(go,1800);document.addEventListener('click',e=>{if(e.target.closest('#admBadge'))open('admin')})}
 setInterval(checkBuild,60000);setTimeout(checkBuild,8000);
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000&&safeToReload())hardReload();else checkBuild()});
 addEventListener('pageshow',e=>{if(e.persisted)hardReload()});
@@ -1842,20 +1846,62 @@ function pinPad(title,sub){return pop(title,`<p style="margin:0">${h(sub||'')}</
 
 /* ---------- login ---------- */
 async function askNick(n,cur){const v=await pop('닉네임 정하기','<p style="margin:0 0 10px">마을에서는 이름 대신 닉네임만 보여요. 2~8글자로 정해요.</p><input id="nkIn" maxlength="8" placeholder="예: 바다지킴이">',[{t:'나중에',c:'ghost',v:0},{t:'정하기',v:1}],el=>{const i=el.querySelector('#nkIn');i.value=cur||'';setTimeout(()=>i.focus(),60)});if(!v)return;const nk=(($('#nkIn')||{}).value||'').trim().replace(/[<>]/g,'');if(nk.length<2){await note('조금 더 길게','닉네임은 2글자 이상이에요.');return askNick(n,cur)}if(D.crew.some(c=>c.name!==n&&c.nick===nk)||(roster().includes(nk)&&nk!==n)){await note('이미 있는 닉네임','다른 닉네임을 골라 주세요.');return askNick(n,nk)}const c=crewDoc(n)||{id:ckey(n),name:n};await put('crew',Object.assign({},c,{nick:nk}))}
+
+/* ---------- 보안 ---------- */
+const WEAK_PINS=new Set(['1234','2345','3456','4567','5678','6789','7890','0123','4321','5432','6543','7654','8765','9876','3210','1004','2580','0852','1357','2468','1122','1212','1313','0101','0707','1225','0000']);
+const weakPin=p=>{p=String(p||'');return WEAK_PINS.has(p)||/^(\d)\1{3}$/.test(p)||/^(\d\d)\1$/.test(p)||/^(\d)\1(\d)\2$/.test(p)};
+const DEV=(()=>{try{let d=localStorage.getItem('eco_dev');if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('eco_dev',d)}return d}catch(e){return 'nodev'}})();
+const pinStore=async p=>typeof hp==='function'?await hp(p):p;
+const SEC_TRY=3,SEC_LOCK=5*60000;
+const secOf=n=>D.sec.find(x=>x.id===n)||{id:n,fails:0,lockUntil:0,devs:[],reqs:[]};
+const secPut=(n,patch)=>put('sec',Object.assign({},secOf(n),patch,{id:n}));
+const secMsg=(n,text)=>put('msgs',{id:uid('s'),from:'선장',to:n,text,ts:Date.now()});
+const devName=ua=>{ua=ua||'';return /iPhone/.test(ua)?'아이폰':/iPad/.test(ua)?'아이패드':/Android/.test(ua)?(/Mobile/.test(ua)?'안드로이드 폰':'안드로이드 태블릿'):/Windows/.test(ua)?'윈도우 컴퓨터':/Mac/.test(ua)?'맥':/CrOS/.test(ua)?'크롬북':'기기'};
+async function newPin(title,sub){while(true){const a=await pinPad(title,sub);if(!a)return null;if(weakPin(a)){await note('너무 쉬운 번호예요','1234, 0000, 1111, 1212 같은 번호는 친구가 쉽게 맞혀요. 나만 아는 번호로 정해요.');continue}const b=await pinPad('한 번 더','같은 비밀번호를 다시 눌러요.');if(b===null)return null;if(a!==b){await note('비밀번호가 달라요','다시 해 볼까요?');continue}return a}}
+async function secGate(n,c){// 비밀번호가 맞은 뒤: 기기 확인. true면 통과
+ if(!LOADED.has('sec')&&mode==='db')return true;
+ const S=secOf(n),devs=S.devs||[];
+ if(S.fails||S.lockUntil)await secPut(n,{fails:0,lockUntil:0});
+ if(c&&c.teacher)return true;
+ if(!devs.length){await secPut(n,{devs:[DEV],reqs:(S.reqs||[]).filter(r=>r.dev!==DEV)});return true}
+ if(devs.includes(DEV))return true;
+ const reqs=(S.reqs||[]).filter(r=>r.dev!==DEV&&Date.now()-r.ts<3*86400000);reqs.push({dev:DEV,ts:Date.now(),ua:navigator.userAgent.slice(0,120)});
+ await secPut(n,{reqs});await secMsg(n,`📱 ${devName(navigator.userAgent)}에서 내 계정에 들어오려고 했어요. 내가 아니라면 선생님께 꼭 알려 주세요!`);
+ await note('📱 처음 보는 기기예요',`이 계정은 다른 기기에 등록돼 있어요.<br><b>선생님이 허락해 주시면</b> 이 기기에서도 들어갈 수 있어요.<br><span class="mute">선생님께 말씀드리고, 허락받은 뒤 다시 들어와요.</span>`);return false}
+function adminSecHTML(){const now=Date.now(),nm=n=>`<b>${h(disp(n))}</b> <span class="mute" style="font-size:13px">${h((crewDoc(n)||{}).real||'')}</span>`,tm=t=>`${new Date(t).getMonth()+1}/${new Date(t).getDate()} ${pad2(new Date(t).getHours())}:${pad2(new Date(t).getMinutes())}`;
+ const R=D.sec.flatMap(s=>(s.reqs||[]).map(r=>({n:s.id,r}))).filter(x=>roster().includes(x.n)).sort((a,b)=>b.r.ts-a.r.ts),Lk=D.sec.filter(s=>s.lockUntil>now&&roster().includes(s.id));
+ const stu=roster().filter(n=>!(crewDoc(n)||{}).teacher);
+ return `<h3 style="margin:0 0 8px">📱 새 기기 로그인 요청</h3>${R.length?R.map(({n,r})=>`<div class="q"><div class="ph" style="font-size:30px;display:flex;align-items:center;justify-content:center">📱</div><div>${nm(n)}<p>${tm(r.ts)} · ${h(devName(r.ua))}</p><p class="mute" style="font-size:12px">학생 본인이 맞는지 확인하고 허락해 주세요.</p></div><div class="acts"><button class="btn green" data-secok="${h(n)}|${h(r.dev)}">허락</button><button class="ghost" data-secno="${h(n)}|${h(r.dev)}">거절</button></div></div>`).join(''):'<div class="empty">기다리는 요청이 없어요.</div>'}
+ <h3 style="margin:18px 0 8px">🔒 잠긴 계정</h3>${Lk.length?Lk.map(s=>`<div class="q"><div class="ph" style="font-size:30px;display:flex;align-items:center;justify-content:center">🔒</div><div>${nm(s.id)}<p>비밀번호 ${SEC_TRY}번 틀림 · ${Math.ceil((s.lockUntil-now)/60000)}분 뒤 자동으로 풀려요</p></div><div class="acts"><button class="btn" data-secun="${h(s.id)}">지금 풀기</button></div></div>`).join(''):'<div class="empty">잠긴 계정이 없어요.</div>'}
+ <h3 style="margin:18px 0 8px">📋 학생별 등록 기기</h3><p class="hint">휴대폰을 바꿨거나 들어오지 못하는 학생은 <b>기기 초기화</b>를 눌러 주세요. 그 학생이 다음에 처음 들어오는 기기가 새로 등록돼요. 비밀번호를 잊었으면 '선원·지갑' 탭에서 비밀번호를 초기화해요.</p><table class="tbl" style="width:100%;font-size:14px"><tr><th style="text-align:left">학생</th><th>등록 기기</th><th></th></tr>${stu.map(n=>{const S=secOf(n),c=crewDoc(n)||{};return `<tr><td>${nm(n)}</td><td style="text-align:center">${(S.devs||[]).length?`${(S.devs||[]).length}대`:'<span class="mute">아직 없음</span>'}</td><td style="text-align:right"><button class="ghost" style="min-height:30px;padding:2px 10px;font-size:13px" data-secrst="${h(n)}">기기 초기화</button></td></tr>`}).join('')}</table>`}
+document.addEventListener('click',async e=>{const t=e.target;let b;if(role!=='admin')return;
+ if(b=t.closest('[data-secok]')){const [n,d]=b.dataset.secok.split('|'),S=secOf(n);await secPut(n,{devs:[...new Set([...(S.devs||[]),d])],reqs:(S.reqs||[]).filter(r=>r.dev!==d)});await secMsg(n,'✅ 선생님이 새 기기를 허락했어요. 이제 그 기기에서도 들어갈 수 있어요.');toast('허락했어요');render();return}
+ if(b=t.closest('[data-secno]')){const [n,d]=b.dataset.secno.split('|'),S=secOf(n);await secPut(n,{reqs:(S.reqs||[]).filter(r=>r.dev!==d)});await secMsg(n,'🚫 선생님이 처음 보는 기기의 로그인을 막았어요. 비밀번호를 친구에게 알려 주지 마세요!');toast('거절했어요');render();return}
+ if(b=t.closest('[data-secun]')){await secPut(b.dataset.secun,{fails:0,lockUntil:0});toast('잠금을 풀었어요');render();return}
+ if(b=t.closest('[data-secrst]')){const n=b.dataset.secrst;if(!await pop('기기 초기화',`${h(disp(n))}의 등록 기기를 지울까요? 다음에 처음 들어오는 기기가 새로 등록돼요.`,[{t:'취소',c:'ghost',v:0},{t:'초기화',v:1}]))return;await secPut(n,{devs:[],reqs:[]});toast('기기를 초기화했어요');render();return}
+});
 async function register(){
  const v=await pop('새 선원 등록','<div class="frm" style="text-align:left"><div><label for="rgReal">이름 (선생님만 볼 수 있어요)</label><input id="rgReal" maxlength="12" autocomplete="off"></div><div><label for="rgNick">닉네임 (마을에 보여요, 2~8글자)</label><input id="rgNick" maxlength="8" autocomplete="off" placeholder="예: 바다지킴이"></div><label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px"><input id="rgT" type="checkbox" style="width:20px;height:20px"> 선생님이에요</label></div>',[{t:'취소',c:'ghost',v:0},{t:'다음',v:1}],el=>setTimeout(()=>el.querySelector('#rgReal').focus(),60));
  if(!v)return;const real=(($('#rgReal')||{}).value||'').trim().replace(/[<>]/g,''),nick=(($('#rgNick')||{}).value||'').trim().replace(/[<>]/g,''),teacher=!!($('#rgT')||{}).checked;
  if(!real||nick.length<2){await note('조금만 더','이름과 2글자 이상의 닉네임을 적어 주세요.');return register()}
  if(D.crew.some(c=>c.nick===nick&&!c.gone)){await note('이미 있는 닉네임','다른 닉네임을 골라 주세요.');return register()}
  if(!teacher&&roster().filter(n=>!(crewDoc(n)||{}).teacher).length>=HOUSES.length){await note('마을이 꽉 찼어요','선생님께 말씀드려 주세요.');return}
- const a=await pinPad(`${nick}, 반가워요`,'비밀번호 4자리를 만들어요.');if(!a)return;const b=await pinPad('한 번 더','같은 비밀번호를 다시 눌러요.');if(a!==b){note('비밀번호가 달라요','처음부터 다시 해 주세요.');return}
- const id=uid('c');await put('crew',{id,name:id,real,nick,teacher,pin:await hp(a),ts:Date.now()});
+ if(teacher&&role!=='admin'){note('선생님 확인이 필요해요','선생님 계정은 <b>관리자 페이지에 로그인한 상태</b>에서만 만들 수 있어요.');return}
+ if(!teacher&&D.crew.some(c=>!c.gone&&(c.real||'').replace(/\s/g,'')===real.replace(/\s/g,''))){note('이미 등록된 이름이에요',`<b>${h(real)}</b> 이름으로 만든 계정이 벌써 있어요. 계정은 한 사람에 하나만 만들 수 있어요.<br><span class="mute">내 계정에 못 들어가면 선생님께 말해 주세요.</span>`);return}
+ const a=await newPin(`${nick}, 반가워요`,'비밀번호 4자리를 만들어요. 나만 아는 번호로!');if(!a)return;
+ const id=uid('c');await put('crew',{id,name:id,real,nick,teacher,pin:await hp(a),ts:Date.now()});await put('sec',{id,fails:0,lockUntil:0,devs:teacher?[]:[DEV],reqs:[]});
  me=id;lastAct=Date.now();drawAvatar();beep('coin');closeSheet();render();
  note(teacher?'선생님, 환영해요!':'새 집이 생겼어요!',teacher?'마을 주민으로 함께해요. 미션·퀴즈·나무 심기를 같이 할 수 있어요.':`마을 섬에 <b>${h(nick)}</b>의 집이 지어졌어요. 오늘 미션을 하면 창문에 불이 켜져요!`)}
 async function login(n){
  const c=crewDoc(n);
- if(!c||!c.pin){const a=await pinPad(`${disp(n)}, 반가워요`,c&&c.pinReset?'비밀번호가 초기화됐어요. 새 비밀번호 4자리를 만들어요.':'처음이에요. 비밀번호 4자리를 만들어요.');if(!a)return;const b=await pinPad('한 번 더','같은 비밀번호를 다시 눌러요.');if(a!==b){note('비밀번호가 달라요','처음부터 다시 해 주세요.');return}await put('crew',Object.assign({},c||{},{id:(c&&c.id)||ckey(n),name:n,pin:await hp(a),ts:(c&&c.ts)||Date.now(),pinReset:false}))}
- else{const a=await pinPad(n,'비밀번호 4자리');if(a===null)return;if((await hp(a))!==String(c.pin)&&a!==String(c.pin)){note('비밀번호가 달라요','잊어버렸으면 선생님께 초기화를 부탁해요.');return}}
+ const S0=secOf(n);if(S0.lockUntil>Date.now()){note('🔒 잠겨 있어요',`비밀번호를 ${SEC_TRY}번 틀려서 잠겼어요. <b>${Math.ceil((S0.lockUntil-Date.now())/60000)}분 뒤</b>에 다시 해 보거나, 선생님께 풀어 달라고 해요.`);return}
+ if(!c||!c.pin){const a=await newPin(`${disp(n)}, 반가워요`,c&&c.pinReset?'비밀번호가 초기화됐어요. 새 비밀번호 4자리를 만들어요.':'처음이에요. 비밀번호 4자리를 만들어요.');if(!a)return;if(!await secGate(n,c))return;await put('crew',Object.assign({},c||{},{id:(c&&c.id)||ckey(n),name:n,pin:await hp(a),ts:(c&&c.ts)||Date.now(),pinReset:false}))}
+ else{const a=await pinPad(disp(n),'비밀번호 4자리');if(a===null)return;
+  if((await hp(a))!==String(c.pin)&&a!==String(c.pin)){const S=secOf(n),f=(S.fails||0)+1,lock=f>=SEC_TRY;await secPut(n,{fails:lock?0:f,lockUntil:lock?Date.now()+SEC_LOCK:0,lastFail:Date.now()});
+   if(lock){await secMsg(n,`🔒 누군가 내 계정 비밀번호를 ${SEC_TRY}번 틀려서 5분 동안 잠겼어요. 내가 아니라면 선생님께 꼭 알려 주세요!`);note('🔒 5분 동안 잠겼어요',`비밀번호를 ${SEC_TRY}번 틀렸어요. 5분 뒤에 다시 하거나 선생님께 말해요.`)}
+   else note('비밀번호가 달라요',`<b>${SEC_TRY-f}번</b> 더 틀리면 5분 동안 잠겨요. 잊어버렸으면 선생님께 초기화를 부탁해요.`);return}
+  if(!await secGate(n,c))return;
+  if(!c.teacher&&weakPin(a)){await note('비밀번호를 바꿔요','지금 비밀번호는 너무 쉬워서 친구가 맞힐 수 있어요. 나만 아는 새 번호로 바꿔요!');const np=await newPin('새 비밀번호','새 비밀번호 4자리를 만들어요.');if(!np)return;await put('crew',Object.assign({},crewDoc(n),{pin:await pinStore(np)}));toast('🔐 비밀번호를 바꿨어요')}}
  me=n;lastAct=Date.now();if(!(crewDoc(n)&&crewDoc(n).nick))await askNick(n);drawAvatar();beep('ok');const nx=afterLogin;afterLogin=null;if(nx){const [a,b]=String(nx).split('|');open(a,b)}else closeSheet();render();
 }
 function logout(){me=null;carry=null;qs={mis:null,file:null};quizRun=null;resetQuest();drawAvatar();if(view&&NEEDS_LOGIN.includes(view))closeSheet();render()}
@@ -2076,7 +2122,7 @@ function renderAdmin(){
  $('#shS').textContent=role==='admin'?'선장(관리자)으로 들어왔어요':role==='bank'?cfg.bankName+'(은행장)으로 들어왔어요':'승인과 관리';
  if(!role)return;
  const pend=D.subs.filter(s=>s.status==='pending').length,rev=D.items.filter(i=>i.status==='review').length,ow=D.orders.filter(o=>o.status==='wait').length;
- const T=[['subs','미션 승인',pend],['ideas','건의함',D.ideas.filter(x=>!x.gone&&(!x.status||x.status==='new')).length],['items','물품 심사',rev],['shop','상점 관리',0],['orders','물건 전달',ow],['crew','선원·지갑',0],['msgs','쪽지',0],['content','콘텐츠',0],['survey','설문',0],['set','설정',0]].filter(t=>can(t[0]));
+ const T=[['subs','미션 승인',pend],['ideas','건의함',D.ideas.filter(x=>!x.gone&&(!x.status||x.status==='new')).length],['items','물품 심사',rev],['shop','상점 관리',0],['orders','물건 전달',ow],['sec','🔐 보안',D.sec.reduce((a,s)=>a+((s.reqs||[]).length&&roster().includes(s.id)?(s.reqs||[]).length:0)+(s.lockUntil>Date.now()?1:0),0)],['crew','선원·지갑',0],['msgs','쪽지',0],['content','콘텐츠',0],['survey','설문',0],['set','설정',0]].filter(t=>can(t[0]));
  if(!can(admTab))admTab='subs';
  $('#admTabs').innerHTML=T.map(t=>`<button role="tab" data-at="${t[0]}" aria-selected="${admTab===t[0]}">${t[1]}${t[2]?`<b>${t[2]}</b>`:''}</button>`).join('')+'<button class="ghost" id="admOut" style="margin-left:auto">잠그기</button>';
  if(admTab==='set')return;
@@ -2095,6 +2141,7 @@ function renderAdmin(){
   const grp={};L.forEach(o=>{const k=o.buyer+'|'+o.item;(grp[k]=grp[k]||[]).push(o)});const dups=Object.values(grp).filter(g=>g.length>1);
   P.innerHTML=(dups.length?`<div class="card" style="margin-bottom:12px;background:#fff7e6;border:2px solid #f2cf5b"><h3 style="font-size:16px;margin:0 0 8px">같은 물건을 여러 개 산 선원</h3>${dups.map(g=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span><b>${h(disp(g[0].buyer))}</b> · ${h(g[0].itemName)} <b>${g.length}개</b></span><button class="ghost" data-dupfix="${h(g[0].buyer+'|'+g[0].item)}" style="min-height:34px;font-size:13px">1개만 남기고 ${g.length-1}개 환불</button></div>`).join('')}</div>`:'')+(L.length?L.map(o=>`<div class="q" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${h(disp(o.buyer))}</b> <span class="mute" style="font-size:13px">${h((crewDoc(o.buyer)||{}).real||'')}</span> · ${h(o.itemName)} ${o.box?'<span class="tag">랜덤박스</span>':''}<p>${coin(o.price)} · ${h(ymd(new Date(o.ts)))}</p></div><div class="acts"><button class="btn gold" data-give="${h(o.id)}">전달 완료</button><button class="ghost" data-refund="${h(o.id)}">환불</button></div></div>`).join(''):'<div class="empty">전달할 물건이 없어요.</div>')+ordHistHTML();
  }else if(admTab==='ideas'){P.innerHTML=adminIdeasHTML();return}
+ else if(admTab==='sec'){P.innerHTML=adminSecHTML();return}
  if(admTab==='survey'){
   const R=roster(),pre=D.surveys.filter(x=>x.kind==='pre'),post=D.surveys.filter(x=>x.kind==='post'),IT=svItems();
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,f2=v=>v==null?'-':v.toFixed(2),dl=(a,b)=>a==null||b==null?'-':`<span class="${b-a>=0?'up':'dn'}">${b-a>=0?'+':''}${(b-a).toFixed(2)}</span>`;
@@ -2280,8 +2327,9 @@ if(x=c('[data-refund]')){const o=D.orders.find(i=>i.id===x.dataset.refund);if(!o
  if(c('#aAdd')){const nm=$('#aName').value.trim(),pr=+$('#aPrice').value;if(!nm||!pr){$('#aMsg').textContent='이름과 베리를 넣어 주세요.';return}$('#aMsg').textContent='올리는 중…';let ph=null;const f=$('#aPhoto').files[0];if(f)ph=await upload(await shrink(f,900));await put('items',{id:uid('i'),name:nm,desc:$('#aDesc').value.trim(),price:pr,stock:Math.max(1,+$('#aStock').value||1),type:$('#aType').value,...limParse($('#aLim').value),seller:'선장',status:'listed',photo:ph,ts:Date.now()});$('#aMsg').textContent='올렸어요.';return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='fSky'){LS.set('eco_sky',e.target.value)}if(e.target.id==='tzK'){$('#tzOX').classList.toggle('hide',e.target.value!=='ox');$('#tzMC').classList.toggle('hide',e.target.value==='ox')}});
-$('#admIn').onclick=async()=>{const v=$('#admPin').value,hv=await hp(v);const ok=cfg.bankPinH?hv===cfg.bankPinH:v===String(cfg.bankPin);if(ok)role='bank';else if(!sb&&v===String(cfg.adminPin))role='admin';else{$('#admPin').value='';$('#admLead').textContent='번호가 맞지 않아요.';return}$('#admPin').value='';render()};
-$('#admLogin').onclick=async()=>{if(!sb){$('#admLead2').textContent='Supabase 연결 뒤에 쓸 수 있어요. 지금은 오른쪽 번호 칸에 0000을 넣으면 들어가요.';return}$('#admLead2').textContent='확인하는 중…';const {error}=await sb.auth.signInWithPassword({email:$('#admEm').value.trim(),password:$('#admPw').value});if(error){$('#admLead2').textContent='이메일이나 비밀번호가 맞지 않아요.';return}$('#admPw').value='';role='admin';render()};
+$('#admIn').onclick=async()=>{let lk=0,f=0;try{lk=+localStorage.getItem('eco_admlock')||0;f=+localStorage.getItem('eco_admfail')||0}catch(e){}if(lk>Date.now()){$('#admLead').textContent=`번호를 여러 번 틀렸어요. ${Math.ceil((lk-Date.now())/60000)}분 뒤에 다시 해요.`;return}const v=$('#admPin').value,hv=await hp(v);$('#admPin').value='';const ok=cfg.bankPinH?hv===cfg.bankPinH:v===String(cfg.bankPin);if(ok){try{localStorage.setItem('eco_admfail',0)}catch(e){}role='bank';render();return}if(!sb&&v===String(cfg.adminPin)){role='admin';render();return}f++;try{if(f>=3){localStorage.setItem('eco_admlock',Date.now()+SEC_LOCK);localStorage.setItem('eco_admfail',0)}else localStorage.setItem('eco_admfail',f)}catch(e){}$('#admLead').textContent=f>=3?'3번 틀려서 5분 동안 잠겼어요.':`번호가 맞지 않아요. (${3-f}번 남음)`};
+if(!ADMIN_PAGE){const e=$('#admEm');if(e)e.closest('.card').classList.add('hide')}else{const e=$('#admPin');if(e)e.closest('.card').classList.add('hide')}
+$('#admLogin').onclick=async()=>{if(!ADMIN_PAGE){$('#admLead2').textContent='관리자는 관리자 페이지에서 들어와요.';return}if(!sb){$('#admLead2').textContent='Supabase 연결 뒤에 쓸 수 있어요.';return}$('#admLead2').textContent='확인하는 중…';const {error}=await sb.auth.signInWithPassword({email:$('#admEm').value.trim(),password:$('#admPw').value});if(error){$('#admLead2').textContent='이메일이나 비밀번호가 맞지 않아요.';return}$('#admPw').value='';role='admin';render()};
 $('#admPin').onkeydown=e=>{if(e.key==='Enter')$('#admIn').click()};
 const resetQuestPhoto=()=>{qs.file=null;$('#qPhoto').value='';$('#qCam').value='';$('#qPrev').classList.add('hide');$('#qPrev').removeAttribute('src');$('#dropTxt').classList.remove('hide');renderQuest()};
 const qPick=f=>{if(!f)return;if(f.type&&!f.type.startsWith('image/')&&!/\.(heic|heif)$/i.test(f.name||'')){note('사진 파일만 올릴 수 있어요','jpg, png 같은 사진 파일을 골라 주세요.');return}if(f.size>25*1024*1024){note('사진이 너무 커요','25MB보다 작은 사진을 골라 주세요.');return}qs.file=f;const u=URL.createObjectURL(f),p=$('#qPrev');p.onload=()=>URL.revokeObjectURL(u);p.onerror=()=>{URL.revokeObjectURL(u);resetQuestPhoto();note('이 사진은 열 수 없어요','이 기기에서 열 수 없는 사진 형식이에요. 사진을 화면 캡처하거나 jpg로 바꿔서 올려 주세요.')};p.src=u;p.classList.remove('hide');$('#dropTxt').classList.add('hide');renderQuest()};
