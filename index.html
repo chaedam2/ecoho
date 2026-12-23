@@ -589,7 +589,7 @@ function applyRow(r){if(r.col==='config'){if(r.id==='main')cfg=Object.assign(str
  if(!SBOK){setTimeout(useLocal,0);return}
  try{
   sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
-  let from=0;for(;;){const {data,error}=await sb.from('docs').select('col,id,data').range(from,from+999);if(error)throw error;data.forEach(applyRow);if(data.length<1000)break;from+=1000}
+  let from=0;for(;;){const {data,error}=await sb.from('docs').select('col,id,data').order('col',{ascending:true}).order('id',{ascending:true}).range(from,from+999);if(error)throw error;data.forEach(applyRow);if(data.length<1000)break;from+=1000}
   mode='db';cfgReady=true;render();
   let rt=null;const t0=()=>{rt&&clearTimeout(rt);rt=setTimeout(render,120)};
   sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&D[o.col])D[o.col]=D[o.col].filter(x=>x.id!==o.id)}else applyRow(p.new);t0()}).subscribe();
@@ -1076,6 +1076,15 @@ async function bdayPop(){if(!$('#pop').classList.contains('hide')||view)return;c
  const r=await pop(mine?'🎂 생일 축하해요!':'🎂 오늘은 생일인 친구가 있어요!',mine?`<div style="text-align:center;font-size:44px">🎉🎂🎈</div><p style="text-align:center"><b>${who}</b>, 생일 축하해요!<br>오늘 하루 고깔모자와 케이크 옷을 입고 섬을 돌아다녀요 🥳</p>`:`<div style="text-align:center;font-size:44px">🎂</div><p style="text-align:center">오늘은 <b>${who}</b>의 생일이에요!<br><span class="mute">섬에서 고깔모자 쓴 친구를 찾아 축하 쪽지를 남겨 봐요.</span></p>`,[{t:'닫기',c:'ghost',v:0},{t:'🎵 생일 노래 듣기',v:1}].concat(!mine&&me?[{t:'💌 축하 쪽지',c:'btn gold',v:2}]:[]));
  if(r===1){playBday();confetti()}if(r===2){playBday();sendMsg(B.find(n=>n!==me)||B[0])}}
 
+async function fixChoicePop(){if(!me||view||!$('#pop').classList.contains('hide')||ADMIN_PAGE)return;const key='FIXC'+ckey(me);if(D.ledger.some(l=>l.id===key))return;const w=bal(me),Hh=holdOf(me);if(w>=0||!Object.keys(Hh).length)return;
+ const buys=D.ledger.filter(l=>l.crew===me&&/^📈 .+ \d+주 사기 \(\d+\)/.test(l.reason||'')).sort((a,b)=>b.ts-a.ts);let need=-w,plan=[];for(const l of buys){if(need<=0)break;const m=/^📈 (.+) (\d+)주 사기 \((\d+)\)/.exec(l.reason);const Sk=STOCKS.find(x=>x.n===m[1]);if(!Sk||!(Hh[Sk.tk]&&Hh[Sk.tk].q>=+m[2]))continue;plan.push({Sk,q:+m[2],p:+m[3],amt:-l.amt});Hh[Sk.tk].q-=+m[2];need-=(-l.amt)}
+ const back=plan.reduce((a,x)=>a+x.amt,0),list=plan.map(x=>`${x.Sk.ic} ${x.Sk.n} ${x.q}주`).join(', ');
+ const v=await pop('🧾 선장의 사과와 선택',`<p style="margin:0 0 8px">앱 오류 때문에 <b>가진 베리보다 많이 주식을 살 수 있었어요.</b> 그래서 지금 지갑이 <b style="color:#e5484d">${fmt(w)}베리</b>예요. 미안해요! 🙇</p><p style="margin:0 0 6px">어떻게 할지 <b>직접 골라 주세요.</b></p><div class="okbox" style="text-align:left;margin:6px 0"><b>① 취소하고 돌려받기</b><br>${h(list)}을(를) 산 값 그대로 취소해서 <b>${fmt(back)}베리</b>를 돌려받아요. → 지갑 <b>${fmt(w+back)}베리</b></div><div class="okbox" style="text-align:left;margin:6px 0;background:#f4f8fb;border-color:#d6e2ea"><b>② 주식 그대로 갖고 있기</b><br>지갑은 ${fmt(w)}베리로 남아요. 나중에 주식이 오르면 팔아서 갚을 수 있어요. (마이너스일 때는 다른 걸 살 수 없어요)</div>`,[{t:'② 그대로 둘래요',c:'ghost',v:2},{t:'① 취소하고 돌려받기',v:1}]);
+ if(v!==1&&v!==2)return;
+ if(v===1){for(const x of plan)await put('ledger',{id:uid('SS'),crew:me,amt:x.amt,reason:`💰 ${x.Sk.n} ${x.q}주 팔기 (${x.p}) · 오류로 산 주식 취소`,ts:Date.now()})}
+ await put('ledger',{id:key,crew:me,amt:0,reason:v===1?'🧾 주식 오류 정리: 취소하고 돌려받기를 골랐어요':'🧾 주식 오류 정리: 주식을 그대로 갖기로 했어요',ts:Date.now()});
+ toast(v===1?`💰 ${fmt(back)}베리를 돌려받았어요`:'📈 주식을 그대로 갖고 있어요');render()}
+
 const NOTICE_V='notice_1221';
 async function noticePop(){if(view||!$('#pop').classList.contains('hide')||ADMIN_PAGE)return;try{if(localStorage.getItem('eco_'+NOTICE_V))return;localStorage.setItem('eco_'+NOTICE_V,'1')}catch(e){return}
  await pop('📢 선장의 알림',`<div class="newsL"><p>⚠️ 최근 <b>친구 비밀번호로 몰래 들어가거나</b>, <b>계정을 여러 개 만들어</b> 베리를 더 받은 일이 있었어요.<br><b>선원 2명에게 벌금 50베리</b>를 매겼고, 부정하게 받은 베리는 모두 회수해 마을 공동 건물에 기부했어요. 피해를 입은 친구에게는 보상했어요.</p><p>🔐 <b>이제 이렇게 바뀌어요</b><br>· 비밀번호 3번 틀리면 5분 잠금<br>· 1234·0000 같은 쉬운 비밀번호는 못 써요<br>· 새 계정은 <b>선생님 가입 코드</b>가 있어야 만들 수 있어요 (계정은 한 사람에 하나!)</p><p>📱 <b>휴대폰·태블릿 등 다른 기기에서도 들어가려면 꼭 선생님께 말해 주세요.</b> 선생님이 허락해야 들어가져요.</p><p>💡 <b>건의 반영!</b> 선물 한도 늘림(한 번 50 · 하루 100베리) · 🌟 매일 바뀌는 <b>오늘의 특별 미션</b> 2개 (각 15베리)</p><p class="mute" style="font-size:13px">친구 계정에 몰래 들어가는 건 친구 물건을 몰래 가져가는 것과 같아요. 함께 정직하게 섬을 가꿔요 🌏</p></div>`,[{t:'알겠어요!',v:1}])}
@@ -1313,7 +1322,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1797906196';
+const BUILD='b1797987750';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -1331,7 +1340,7 @@ async function mailTick(){if(!me||mailBusy||view||document.hidden||!$('#pop').cl
  mailBusy=true;mailShown.add(m.id);beep('ok');const more=L.length-1;
  const v=await pop('쪽지가 왔어요!',`<div class="mailcard"><div class="mfrom">${h(disp(m.from))}<span>보냄</span></div><p>${h(m.text)}</p></div>${more>0?`<p class="mute" style="margin:8px 0 0;font-size:13px">읽지 않은 쪽지가 ${more}개 더 있어요</p>`:''}`,[{t:'확인',c:'ghost',v:1},{t:'답장하기',v:2}]);
  const cur=D.msgs.find(x=>x.id===m.id)||m;try{await put('msgs',Object.assign({},cur,{read:true}))}catch(e){}mailBusy=false;if(v===2)sendMsg(m.from)}
-setInterval(()=>{chatTick();mailTick().then(()=>svNudge()).then(()=>noticePop()).then(()=>newsPop()).then(()=>bdayPop())},1000);
+setInterval(()=>{chatTick();mailTick().then(()=>svNudge()).then(()=>noticePop()).then(()=>fixChoicePop()).then(()=>newsPop()).then(()=>bdayPop())},1000);
 /* 캐롤 피아노 (1929년 이전 공개 저작물 멜로디) */
 const SONGS=[
  ['E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'E5',1,'D5',1,'D5',1,'E5',1,'D5',2,'G5',2,'E5',1,'E5',1,'E5',2,'E5',1,'E5',1,'E5',2,'E5',1,'G5',1,'C5',1.5,'D5',.5,'E5',4,'F5',1,'F5',1,'F5',1.5,'F5',.5,'F5',1,'E5',1,'E5',1,'E5',.5,'E5',.5,'G5',1,'G5',1,'F5',1,'D5',1,'C5',4],
@@ -1622,7 +1631,7 @@ const addDay=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate(
 const priceOf=tk=>{const s=stockSeries().ser[tk];return s[s.length-1][1]};
 const prevOf=tk=>{const s=stockSeries().ser[tk];return s.length>1?s[s.length-2][1]:s[0][1]};
 function stkNext(){const n=Date.now(),h=new Date(n).getHours();if(h<STK_OPEN||h>=STK_CLOSE){return '🌙 지금은 장이 닫혀 있어요 (아침 7시~밤 10시에 열려요)'}const m=Math.ceil((hourStart(n)+HR-n)/60000);return `⏰ 다음 가격 변동까지 ${m}분`}
-const holdOf=n=>((crewDoc(n)||{}).stocks)||{};
+const holdOf=n=>{const H={},byName=Object.fromEntries(STOCKS.map(x=>[x.n,x.tk]));D.ledger.filter(l=>l.crew===n&&/주 (사기|팔기) \(/.test(l.reason||'')).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(l=>{const m=/^(?:📈|💰) (.+) (\d+)주 (사기|팔기) \((\d+)\)/.exec(l.reason);if(!m)return;const tk=byName[m[1]];if(!tk)return;const q=+m[2],h1=H[tk]=H[tk]||{q:0,c:0};if(m[3]==='사기'){h1.q+=q;h1.c+=-(+l.amt)||q*(+m[4])}else{const avg=h1.q?h1.c/h1.q:0;h1.c=Math.max(0,Math.round(h1.c-avg*q));h1.q=Math.max(0,h1.q-q)}});Object.keys(H).forEach(k=>{if(H[k].q<=0)delete H[k]});return H};
 function spark(ser){ser=ser.slice(-24);const v=ser.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),W=110,H=34;const pts=v.map((y,i)=>`${(i/(Math.max(1,v.length-1)))*W},${H-((y-mn)/(mx-mn||1))*(H-4)-2}`).join(' ');const up=v[v.length-1]>=v[0];return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><polyline points="${pts}" fill="none" stroke="${up?'#e5484d':'#2f7fd6'}" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
 function renderStock(){const S=$('#v-stock');const H0=me?holdOf(me):{};let val=0,cost=0;Object.entries(H0).forEach(([tk,h1])=>{val+=priceOf(tk)*(h1.q||0);cost+=(h1.c||0)});const SS=stockSeries(),ser=SS.ser;
  S.innerHTML=`<div class="stkHead"><div><b>📈 에코 주식시장</b><small>장 시간 아침 7시~밤 10시 · <b>매시 정각</b>에 가격이 바뀌어요<br>지난 1시간 동안 섬 친구들이 한 환경 활동이 주가를 움직여요!</small><small style="color:#c0570f;font-weight:800">${stkNext()}</small></div>${me?`<div class="stkMy"><span>내 주식 평가액</span><b>${fmt(val)}</b><small class="${val-cost>=0?'up':'dn'}">${val-cost>=0?'▲':'▼'} ${fmt(Math.abs(val-cost))} (${cost?((val-cost)/cost*100).toFixed(1):'0.0'}%)</small></div>`:''}</div>
@@ -1633,7 +1642,7 @@ async function stockTrade(kind,tk){if(!me){afterLogin=null;open('login');return}
  let q=1;const v=await pop(`${Sk.ic} ${Sk.n} ${kind==='buy'?'사기':'팔기'}`,`<p style="text-align:center;margin:0 0 8px">지금 가격 <b>${p}베리</b>/주 · 최대 ${max}주</p><div class="giftAmt">${[1,2,3,5,10].filter(x=>x<=max).map(x=>`<button class="ghost ${x===1?'on':''}" data-sq="${x}">${x}주</button>`).join('')}${max>10?`<button class="ghost" data-sq="${max}">${max}주</button>`:''}</div><p class="mute" style="text-align:center;font-size:13px;margin:8px 0 0" id="sqTot">합계 ${p}베리</p>`,[{t:'취소',c:'ghost',v:0},{t:kind==='buy'?'📈 사기':'💰 팔기',v:1}],el=>{el.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{q=+b.dataset.sq;el.querySelectorAll('[data-sq]').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#sqTot').textContent=`합계 ${q*p}베리`})});if(v!==1)return;
  if(kind==='buy'){if(bal(me)<q*p)return;await put('ledger',{id:uid('SB'),crew:me,amt:-q*p,reason:`📈 ${Sk.n} ${q}주 사기 (${p})`,ts:Date.now()});h1.q+=q;h1.c+=q*p}
  else{if(q>h1.q)return;const avgc=h1.q?h1.c/h1.q:0;await put('ledger',{id:uid('SS'),crew:me,amt:q*p,reason:`💰 ${Sk.n} ${q}주 팔기 (${p})`,ts:Date.now()});h1.c=Math.round(h1.c-avgc*q);h1.q-=q;const gain=Math.round((p-avgc)*q);toast(gain>=0?`💰 ${gain}베리 이익! 잘했어요`:`📉 ${-gain}베리 손해… 다음엔 더 잘할 수 있어요`)}
- if(h1.q>0)H0[tk]=h1;else delete H0[tk];await put('crew',Object.assign({},crewDoc(me),{stocks:H0}));beep('coin');renderStock()}
+ beep('coin');renderStock()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stk]');if(b){const [k,tk]=b.dataset.stk.split('|');stockTrade(k,tk)}});
 
 const KINDS={fir:'전나무',camellia:'동백나무',pine:'소나무'};
