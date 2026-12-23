@@ -1089,9 +1089,10 @@ const NOTICE_V='notice_1221';
 async function noticePop(){if(view||!$('#pop').classList.contains('hide')||ADMIN_PAGE)return;try{if(localStorage.getItem('eco_'+NOTICE_V))return;localStorage.setItem('eco_'+NOTICE_V,'1')}catch(e){return}
  await pop('📢 선장의 알림',`<div class="newsL"><p>⚠️ 최근 <b>친구 비밀번호로 몰래 들어가거나</b>, <b>계정을 여러 개 만들어</b> 베리를 더 받은 일이 있었어요.<br><b>선원 2명에게 벌금 50베리</b>를 매겼고, 부정하게 받은 베리는 모두 회수해 마을 공동 건물에 기부했어요. 피해를 입은 친구에게는 보상했어요.</p><p>🔐 <b>이제 이렇게 바뀌어요</b><br>· 비밀번호 3번 틀리면 5분 잠금<br>· 1234·0000 같은 쉬운 비밀번호는 못 써요<br>· 새 계정은 <b>선생님 가입 코드</b>가 있어야 만들 수 있어요 (계정은 한 사람에 하나!)</p><p>📱 <b>휴대폰·태블릿 등 다른 기기에서도 들어가려면 꼭 선생님께 말해 주세요.</b> 선생님이 허락해야 들어가져요.</p><p>💡 <b>건의 반영!</b> 선물 한도 늘림(한 번 50 · 하루 100베리) · 🌟 매일 바뀌는 <b>오늘의 특별 미션</b> 2개 (각 15베리)</p><p class="mute" style="font-size:13px">친구 계정에 몰래 들어가는 건 친구 물건을 몰래 가져가는 것과 같아요. 함께 정직하게 섬을 가꿔요 🌏</p></div>`,[{t:'알겠어요!',v:1}])}
 /* ===== 선장 상점 물가 이벤트 ===== */
-const MKT_PLAN={'2026-12-24':'sale','2026-12-25':'up','2026-12-26':'none','2026-12-27':'up','2026-12-28':'sale'};
+const MKT_PLAN={'2026-12-24':'up','2026-12-25':'hol','2026-12-26':'hol','2026-12-27':'hol'};
 const MKT_EV={
  up:{d:5,t:'📈 크리스마스 간식 대란!',s:'산타 썰매가 간식을 너무 많이 실어 가서 선장 상점 물가가 올랐어요!',c:'#d6453d',bg:'linear-gradient(90deg,#ffe3e0,#fff1e6)'},
+ hol:{d:-5,t:'🎄 선장 휴가 세일!',s:'선장도 연휴라 상점 문 대신 앱으로만 팔아요! 집에서 미리 사 두면 28일(월)에 받을 수 있어요.',c:'#1f8a4c',bg:'linear-gradient(90deg,#dff7e7,#eaf6ff)'},
  sale:{d:-5,t:'🎉 선장 반짝 세일!',s:'선장이 기분이 좋아서 오늘 하루 선장 상점 물건을 깎아 줘요!',c:'#1f8a4c',bg:'linear-gradient(90deg,#dff7e7,#eaf6ff)'}};
 const mktKind=(d=today())=>{const o=cfg&&cfg.mktEv&&cfg.mktEv[d];if(o)return o;return MKT_PLAN[d]||'none'};
 const mktEv=()=>MKT_EV[mktKind()]||null;
@@ -1335,7 +1336,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1798004625';
+const BUILD='b1798006628';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
