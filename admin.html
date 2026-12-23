@@ -1337,7 +1337,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1798007411';
+const BUILD='b1798030036';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -2100,7 +2100,8 @@ function renderCabin(){
  const od=D.orders.filter(o=>o.buyer===me).sort((a,b)=>b.ts-a.ts);
  $('#myOrders').innerHTML=od.length?od.map(o=>`<li><span>${h(o.itemName)}${o.box?' (랜덤박스)':''}</span><span class="tag ${o.status==='done'?'ok':'wait'}">${o.status==='done'?'받음':`${h(cfg.bankName)}에게 받기`}</span><span class="r">${coin(o.price)}</span></li>`).join(''):'<li class="mute">아직 산 물건이 없어요.</li>';
  const it=D.items.filter(i=>i.seller===me).sort((a,b)=>b.ts-a.ts),ist={review:['wait','심사 중'],listed:['ok','판매 중'],sold:['ok','팔림'],rejected:['no','반려']};
- $('#myItems').innerHTML=it.length?it.map(i=>`<li><span>${h(i.name)}</span><span class="tag ${(ist[i.status]||ist.review)[0]}">${(ist[i.status]||ist.review)[1]}</span><span class="r">${i.price?coin(i.price):`<span class="mute">희망 ${h(i.want||0)}</span>`}</span></li>`).join(''):'<li class="mute">등록한 물품이 없어요.</li>';
+ const whoB=i=>{const bs=[...new Set(D.orders.filter(o=>o.item===i.id).map(o=>o.buyer).concat(i.buyer&&!D.orders.some(o=>o.item===i.id)?[i.buyer]:[]))].filter(Boolean);return bs.length?`<br><small style="color:#1f5fbf;font-weight:700">🛍️ 산 사람: ${bs.map(n=>{const c=crewDoc(n)||{};return h((c.real||'')+(c.nick?` (${c.nick})`:'')||'선원')}).join(', ')}</small>`:''};
+ $('#myItems').innerHTML=it.length?it.map(i=>`<li><span>${h(i.name)}${whoB(i)}</span><span class="tag ${(ist[i.status]||ist.review)[0]}">${(ist[i.status]||ist.review)[1]}</span><span class="r">${i.price?coin(i.price):`<span class="mute">희망 ${h(i.want||0)}</span>`}</span></li>`).join(''):'<li class="mute">등록한 물품이 없어요.</li>';
  const lg=D.ledger.filter(l=>l.crew===me).sort((a,b)=>b.ts-a.ts).slice(0,30);
  $('#myLedger').innerHTML=lg.length?lg.map(l=>`<li><span class="d">${h(ymd(new Date(l.ts)).slice(5).replace('-','/'))}</span><span>${h(l.reason)}</span><span class="r ${l.amt>=0?'plus':'minus'}">${l.amt>=0?'+':''}${fmt(l.amt)}</span></li>`).join(''):'<li class="mute">아직 내역이 없어요.</li>';
 }
@@ -2217,7 +2218,7 @@ async function buyItem(it,isBox){
  const ok=await pop(isBox?'랜덤박스를 살까요?':'살까요?',isBox?`<div style="width:110px;margin:auto">${BOXART}</div>${coin(price)} 베리를 내고 사면 바로 열려요.<br>무엇이 나올지는 열어 봐야 알아요!`:`<b>${h(it.name)}</b><br>${coin(price)} 베리를 써요.`,[{t:'취소',c:'ghost',v:0},{t:isBox?'사서 열기':'사기',v:1}]);if(!ok||bal(me)<price||limHit(it,me))return;
  const oid=uid('o'),now=Date.now();
  await put('ledger',{id:'B'+oid,crew:me,amt:-price,reason:(isBox?'랜덤박스: ':'구매: ')+it.name,ts:now,ref:it.id});
- if(it.seller&&it.seller!=='선장'&&!it.donate&&+cfg.saleShare>0)await put('ledger',{id:'S'+oid,crew:it.seller,amt:Math.round(price*cfg.saleShare/100),reason:'판매 수익: '+it.name,ts:now,ref:it.id});
+ if(it.seller&&it.seller!=='선장'&&!it.donate&&+cfg.saleShare>0)await put('ledger',{id:'S'+oid,crew:it.seller,amt:Math.round(price*cfg.saleShare/100),reason:'판매 수익: '+it.name+' (산 사람: '+(((crewDoc(me)||{}).real||'')+((crewDoc(me)||{}).nick?' ('+(crewDoc(me)||{}).nick+')':'')||'선원')+')',ts:now,ref:it.id});
  const left=Math.max(0,(+it.stock||1)-1);
  await put('items',Object.assign({},it,{stock:left,status:left>0?'listed':'sold',buyer:me}));
  await put('orders',{id:oid,item:it.id,itemName:it.name,buyer:me,price,box:!!isBox,status:'wait',ts:now});
