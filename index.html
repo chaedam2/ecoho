@@ -1431,7 +1431,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1798433570';
+const BUILD='b1798433805';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -1502,19 +1502,19 @@ async function sendMsg(to){if(!me){afterLogin=null;open('login');return}if(to===
  let pick='';const v=await pop(`${disp(to)}에게 쪽지`,`<p style="margin:0 0 10px">골라서 보내거나 짧게 적어요.</p><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${PRESET.map(p=>`<button class="ghost" data-pre="${h(p)}" style="min-height:38px;font-size:14px">${h(p)}</button>`).join('')}</div><input id="msgIn" maxlength="40" placeholder="직접 적기 (40자)" style="margin-top:10px">`,[{t:'취소',c:'ghost',v:0},{t:'보내기',v:1}],el=>{el.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{el.querySelector('#msgIn').value=b.dataset.pre})});
  const txt=(($('#msgIn')||{}).value||'').trim().replace(/[<>]/g,'');if(!v||!txt)return;await put('msgs',{id:uid('g'),from:me,to,text:txt.slice(0,40),ts:Date.now(),read:false});beep('ok');note('쪽지를 보냈어요!',`${h(disp(to))}의 우체통에 쪽지가 들어갔어요.`)}
 /* ===== 베리 선물하기 ===== */
-const GIFT_MAX=200,GIFT_DAY=200;
+const GIFT_MAX=1e9,GIFT_DAY=1e9;/* 12/28: 선물 한도 해제 */
 const giftSentToday=()=>-D.ledger.filter(l=>l.crew===me&&String(l.id).startsWith('GF')&&kstDay(l.ts)===today()).reduce((a,l)=>a+(+l.amt||0),0);
 async function sendGift(to){if(!me){afterLogin=null;open('login');return}
  if(!to){const L=roster().filter(n=>n!==me).sort((a,b)=>disp(a).localeCompare(disp(b),'ko'));const r=await pop('🎁 누구에게 선물할까요?',`<div class="giftPick">${L.map(n=>`<button class="ghost" data-gto="${h(n)}">${h(tagOf(n)+disp(n))}</button>`).join('')}</div>`,[{t:'닫기',c:'ghost',v:0}],el=>{el.querySelectorAll('[data-gto]').forEach(b=>b.onclick=()=>popR(b.dataset.gto))});if(!r||r===0)return;to=r}
  if(to===me)return;const left=Math.max(0,GIFT_DAY-giftSentToday()),myB=bal(me);
  if(left<=0){note('오늘은 여기까지!',`선물은 하루에 ${GIFT_DAY}베리까지 보낼 수 있어요. 내일 또 선물해요 🎁`);return}
  if(myB<1){note('베리가 없어요','미션·퀴즈·게임으로 베리를 모아서 선물해 봐요!');return}
- const cap=Math.min(GIFT_MAX,left,myB);let amt=Math.min(5,cap);
- const v=await pop(`🎁 ${disp(to)}에게 베리 선물`,`<p style="text-align:center;margin:0 0 8px">얼마나 보낼까요? <span class="mute">(내 베리 ${fmt(myB)} · 오늘 남은 선물 ${left}베리)</span></p><div class="giftAmt">${[1,5,10,20,50,100,200].filter(a=>a<=cap).map(a=>`<button class="ghost ${a===amt?'on':''}" data-ga="${a}">${a}</button>`).join('')}</div><input id="giftNum" type="number" inputmode="numeric" min="1" max="${cap}" placeholder="직접 적기 (1~${cap})" style="margin-top:8px"><input id="giftMsg" maxlength="30" placeholder="함께 보낼 한마디 (선택, 30자)" style="margin-top:10px">`,[{t:'취소',c:'ghost',v:0},{t:'🎁 선물 보내기',v:1}],el=>{el.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{amt=+b.dataset.ga;el.querySelectorAll('[data-ga]').forEach(x=>x.classList.toggle('on',x===b));const g=el.querySelector('#giftNum');if(g)g.value=''})});
+ const cap=Math.floor(Math.min(GIFT_MAX,left,myB));let amt=Math.min(5,cap);
+ const v=await pop(`🎁 ${disp(to)}에게 베리 선물`,`<p style="text-align:center;margin:0 0 8px">얼마나 보낼까요? <span class="mute">(내 베리 ${fmt(myB)})</span></p><div class="giftAmt">${[1,5,10,20,50,100,200,500].filter(a=>a<=cap).map(a=>`<button class="ghost ${a===amt?'on':''}" data-ga="${a}">${a}</button>`).join('')}</div><input id="giftNum" type="number" inputmode="numeric" min="1" max="${cap}" placeholder="직접 적기 (1~${cap})" style="margin-top:8px"><input id="giftMsg" maxlength="30" placeholder="함께 보낼 한마디 (선택, 30자)" style="margin-top:10px">`,[{t:'취소',c:'ghost',v:0},{t:'🎁 선물 보내기',v:1}],el=>{el.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{amt=+b.dataset.ga;el.querySelectorAll('[data-ga]').forEach(x=>x.classList.toggle('on',x===b));const g=el.querySelector('#giftNum');if(g)g.value=''})});
  if(v!==1)return;{const g=$('#giftNum'),n=Math.floor(+((g||{}).value||0));if(n>0){if(n>cap){note('너무 많아요',`지금은 최대 ${cap}베리까지 보낼 수 있어요.`);return}amt=n}}const msg=(($('#giftMsg')||{}).value||'').trim().replace(/[<>]/g,'').slice(0,30);
  amt=Math.min(amt,GIFT_DAY-giftSentToday(),bal(me),GIFT_MAX);if(amt<1)return;
  const now=Date.now();let rem=amt,sent=0;
- try{while(rem>0){const c=Math.min(100,rem),gid=uid('g');await put('ledger',{id:'GF'+gid,crew:me,amt:-c,reason:`🎁 ${disp(to)}에게 선물`,ts:now,to});await put('ledger',{id:'GR'+gid,crew:to,amt:c,reason:`🎁 ${disp(me)}의 선물`,ts:now,from:me});sent+=c;rem-=c}}catch(x){}
+ try{while(rem>0){const c=Math.min(150,rem),gid=uid('g');await put('ledger',{id:'GF'+gid,crew:me,amt:-c,reason:`🎁 ${disp(to)}에게 선물`,ts:now,to});await put('ledger',{id:'GR'+gid,crew:to,amt:c,reason:`🎁 ${disp(me)}의 선물`,ts:now,from:me});sent+=c;rem-=c}}catch(x){}
  if(sent<1){note('앗, 실패했어요','잠시 후 다시 해 봐요.');return}amt=sent;
  await put('msgs',{id:uid('g'),from:me,to,text:`🎁 베리 ${amt}개를 선물했어요!${msg?' '+msg:''}`.slice(0,60),ts:now,read:false,gift:amt});
  beep('coin');confetti();note('선물을 보냈어요! 🎁',`<b>${h(disp(to))}</b>에게 ${coin(amt)}를 보냈어요. 우체통에 선물 쪽지도 들어갔어요.`);render()}
