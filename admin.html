@@ -1416,7 +1416,7 @@ document.addEventListener('click',async e=>{const t=e.target;let b;if(b=t.closes
  if(b=t.closest('[data-ungive]')){if(!role)return;const o=D.orders.find(x=>x.id===b.dataset.ungive);if(!o||o.status!=='done')return;const ok=await pop('전달 취소할까요?',`<b>${h(disp(o.buyer))}</b>의 '${h(o.itemName)}'을(를) 다시 <b>전달 대기</b>로 돌려요.<br><span class="mute">실수로 전달 완료를 눌렀을 때 써요. 베리는 그대로예요.</span>`,[{t:'닫기',c:'ghost',v:0},{t:'전달 대기로 돌리기',v:1}]);if(!ok)return;const n=Object.assign({},o,{status:'wait'});delete n.doneTs;await put('orders',n);render()}});
 document.addEventListener('input',e=>{if(e.target.id==='ohQ'){ohQ=e.target.value;clearTimeout(window.__ohT);window.__ohT=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#ohQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},300)}});
 /* ===== 자동 새로고침 (새 버전·앱 복귀) ===== */
-const BUILD='b1798422630';
+const BUILD='b1798432711';
 function safeToReload(){return !view&&$('#pop').classList.contains('hide')&&!(G3&&G3.inRoom&&G3.inRoom())&&!snapping}
 function hardReload(){const u=location.pathname+'?r='+Date.now()+(location.search.includes('board=1')?'&board=1':'');location.replace(u)}
 let pendingReload=false;
@@ -1514,7 +1514,7 @@ async function bankAccrue(){if(!me||bankBusy)return;const b=bankOf(me);if(!b.day
 setInterval(()=>bankAccrue(),6000);
 async function bankMove(kind,amt){if(!me)return;const b=bankOf(me);amt=Math.floor(+amt||0);if(amt<1)return;
  if(kind==='in'){if(bal(me)<amt){note('지갑 베리가 부족해요',`지갑에 ${fmt(bal(me))}베리가 있어요.`);return}if(!b.day)b.day=today();await put('ledger',{id:uid('BKI'),crew:me,amt:-amt,reason:'🏦 은행에 예금',ts:Date.now()});b.amt=+(b.amt+amt).toFixed(2);b.log=[{t:Date.now(),k:'예금',v:amt},...b.log].slice(0,30);await bankSave(b);beep('coin');toast(`🏦 ${amt}베리를 맡겼어요! 내일부터 하루 ${BANK_RATE}% 이자가 붙어요`)}
- else{const can=Math.floor(b.amt);if(amt>can){note('예금이 부족해요',`찾을 수 있는 베리는 ${can}베리예요.`);return}b.amt=+(b.amt-amt).toFixed(2);b.log=[{t:Date.now(),k:'출금',v:amt},...b.log].slice(0,30);await bankSave(b);await put('ledger',{id:uid('BKO'),crew:me,amt:amt,reason:'🏦 은행에서 찾기',ts:Date.now()});beep('coin');toast(`🏦 ${amt}베리를 찾았어요!`)}
+ else{const can=Math.floor(b.amt);if(amt>can){note('예금이 부족해요',`찾을 수 있는 베리는 ${can}베리예요.`);return}let left=amt,got=0;try{while(left>0){const c=Math.min(3000,left);await put('ledger',{id:uid('BKO'),crew:me,amt:c,reason:'🏦 은행에서 찾기',ts:Date.now()});got+=c;left-=c}}catch(x){}if(got<=0)return;b.amt=+(b.amt-got).toFixed(2);b.log=[{t:Date.now(),k:'출금',v:got},...b.log].slice(0,30);await bankSave(b);beep('coin');toast(`🏦 ${amt}베리를 찾았어요!`)}
  renderBank()}
 function renderBank(){const S=$('#v-bank');if(!me){S.innerHTML='<div class="empty">선원 확인을 하면 통장을 만들 수 있어요.</div>';return}const b=bankOf(me),w=bal(me),tom=bankShow(b.amt*BANK_RATE/100);
  const top=roster().map(n=>[n,bankOf(n).amt]).filter(x=>x[1]>=1).sort((a,b2)=>b2[1]-a[1]).slice(0,3);
